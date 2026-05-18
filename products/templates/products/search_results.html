@@ -16,6 +16,49 @@
     .artwork-box img { width: 100%; height: 100%; object-fit: contain; }
     .art-name-text { font-weight: 800; font-size: 0.95rem; color: #5d3a2d; }
     .art-price-text { font-weight: 800; font-size: 0.95rem; color: #8d5e4a; }
+
+    /* Pagination — identical to catalog/popular */
+    .popular-pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin-top: 48px;
+        margin-bottom: 20px;
+    }
+    .popular-page-link,
+    .popular-page-current {
+        min-width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 0.9rem;
+    }
+    .popular-page-link {
+        border: 1.5px solid #d8c1b6;
+        color: #8d5e4a;
+        background: #fff;
+        transition: 0.2s ease;
+    }
+    .popular-page-link:hover {
+        background: #f8f1eb;
+        border-color: #8d5e4a;
+    }
+    .popular-page-current {
+        background: #8d5e4a;
+        color: #fff;
+        box-shadow: 0 10px 20px rgba(141, 94, 74, 0.16);
+    }
+    .popular-page-dots {
+        color: #bbb;
+        font-weight: 700;
+        font-size: 1.1rem;
+        padding: 0 4px;
+    }
 </style>
 
 <div class="container search-page">
@@ -115,6 +158,35 @@
             </div>
             {% endfor %}
         </div>
+
+        <!-- PAGINATION -->
+        {% if page_obj and page_obj.paginator.num_pages > 1 %}
+        <div class="popular-pagination">
+            {% if page_obj.has_previous %}
+                <a href="?q={{ query }}&sort={{ current_sort }}{% for cat in selected_categories %}&category={{ cat }}{% endfor %}&page={{ page_obj.previous_page_number }}" class="popular-page-link" aria-label="Previous page">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            {% endif %}
+
+            {% for page_num in page_obj.paginator.page_range %}
+                {% if page_num == page_obj.number %}
+                    <span class="popular-page-current">{{ page_num }}</span>
+                {% elif page_num >= page_obj.number|add:'-2' and page_num <= page_obj.number|add:'2' %}
+                    <a href="?q={{ query }}&sort={{ current_sort }}{% for cat in selected_categories %}&category={{ cat }}{% endfor %}&page={{ page_num }}" class="popular-page-link">{{ page_num }}</a>
+                {% elif page_num == 1 or page_num == page_obj.paginator.num_pages %}
+                    <a href="?q={{ query }}&sort={{ current_sort }}{% for cat in selected_categories %}&category={{ cat }}{% endfor %}&page={{ page_num }}" class="popular-page-link">{{ page_num }}</a>
+                {% elif page_num == page_obj.number|add:'-3' or page_num == page_obj.number|add:'3' %}
+                    <span class="popular-page-dots">...</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?q={{ query }}&sort={{ current_sort }}{% for cat in selected_categories %}&category={{ cat }}{% endfor %}&page={{ page_obj.next_page_number }}" class="popular-page-link" aria-label="Next page">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
         {% endif %}
 
     {% else %}

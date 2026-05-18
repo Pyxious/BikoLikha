@@ -291,3 +291,38 @@ class AuditLog(models.Model):
     timestamp = models.DateTimeField(auto_now_add=True)
     class Meta: 
         db_table = 'audit_logs'
+
+# --- 6. VOUCHER SYSTEM ---
+
+class Voucher(models.Model):
+    VOUCHER_TYPES = [
+        ('welcome', 'Welcome'),
+        ('double_day', 'Double Day'),
+    ]
+    code = models.CharField(max_length=50, unique=True, db_column='VOUCHER_CODE')
+    voucher_type = models.CharField(max_length=20, choices=VOUCHER_TYPES, db_column='VOUCHER_TYPE')
+    discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0, db_column='DISCOUNT_PERCENT')
+    free_shipping = models.BooleanField(default=False, db_column='FREE_SHIPPING')
+    is_active = models.BooleanField(default=True, db_column='IS_ACTIVE')
+
+    class Meta:
+        db_table = 'vouchers'
+
+    def __str__(self):
+        return f"{self.code} ({self.voucher_type})"
+
+
+class UserVoucher(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, db_column='USER_ID', related_name='vouchers')
+    voucher = models.ForeignKey(Voucher, on_delete=models.CASCADE, db_column='VOUCHER_ID')
+    is_used = models.BooleanField(default=False, db_column='IS_USED')
+    date_claimed = models.DateTimeField(auto_now_add=True, db_column='DATE_CLAIMED')
+    date_used = models.DateTimeField(null=True, blank=True, db_column='DATE_USED')
+
+    class Meta:
+        db_table = 'user_vouchers'
+
+    def __str__(self):
+        status = 'Used' if self.is_used else 'Active'
+        return f"{self.user.username} — {self.voucher.code} [{status}]"
+

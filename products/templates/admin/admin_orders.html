@@ -152,6 +152,35 @@
         border: 1.5px solid #ddd;
         font-size: 0.82rem;
     }
+
+    /* Cycling Status Button */
+    .status-cycle-btn {
+        border: none;
+        border-radius: 20px;
+        padding: 5px 14px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: filter 0.15s, transform 0.1s;
+        white-space: nowrap;
+        letter-spacing: 0.3px;
+    }
+
+    .status-cycle-btn:hover {
+        filter: brightness(0.92);
+        transform: scale(1.04);
+    }
+
+    .status-cycle-btn:active {
+        transform: scale(0.97);
+    }
+
+    .scb-topay     { background: #e5f3f3; color: #5a9696; border: 1.5px solid #c9e3e3; }
+    .scb-processing{ background: #fff9e6; color: #b38f00; border: 1.5px solid #fcebb6; }
+    .scb-prepared  { background: #e8f2ff; color: #2e6da4; border: 1.5px solid #c8dcf2; }
+    .scb-shipped   { background: #f3e5ff; color: #9c27b0; border: 1.5px solid #ebccff; }
+    .scb-delivered { background: #eff7e9; color: #6a9d4a; border: 1.5px solid #d4e8c4; }
+    .scb-cancelled { background: #fdf0f0; color: #d35e5e; border: 1.5px solid #f9d7d7; }
 </style>
 
 <div class="mb-4 d-flex justify-content-between align-items-center">
@@ -301,14 +330,18 @@
                                                         <span><i class="fas fa-store me-1"></i> {{ artist_group.artist_name|upper }}</span>
                                                         <a href="{% url 'notify_artist' order.order_id artist_group.artist_id %}" class="btn btn-sm rounded-pill px-2 py-0 shadow-sm" style="font-size: 0.6rem; border: 1px solid #8d5e4a; color: #8d5e4a; line-height: 1.5;">Notify</a>
                                                     </span>
-                                                    <select name="artist_status_{{ artist_group.artist_id }}" class="form-select form-select-sm shadow-sm" style="border-radius: 6px; width: 130px; font-size: 0.7rem; font-weight: 600;">
-                                                        <option value="To Pay" {% if artist_group.status == "To Pay" %}selected{% endif %}>To Pay</option>
-                                                        <option value="Processing" {% if artist_group.status == "Processing" %}selected{% endif %}>Processing</option>
-                                                        <option value="Prepared" {% if artist_group.status == "Prepared" %}selected{% endif %}>Prepared</option>
-                                                        <option value="Shipped" {% if artist_group.status == "Shipped" %}selected{% endif %}>Shipped</option>
-                                                        <option value="Delivered" {% if artist_group.status == "Delivered" %}selected{% endif %}>Delivered</option>
-                                                        <option value="Cancelled" {% if artist_group.status == "Cancelled" %}selected{% endif %}>Cancelled</option>
-                                                    </select>
+                                                    <!-- Cycling Status Button -->
+                                                    <input type="hidden"
+                                                        name="artist_status_{{ artist_group.artist_id }}"
+                                                        id="statusVal_{{ order.order_id }}_{{ artist_group.artist_id }}"
+                                                        value="{{ artist_group.status }}">
+                                                    <button type="button"
+                                                        id="statusBtn_{{ order.order_id }}_{{ artist_group.artist_id }}"
+                                                        class="status-cycle-btn"
+                                                        onclick="cycleStatus('{{ order.order_id }}', '{{ artist_group.artist_id }}')"
+                                                        data-current="{{ artist_group.status }}">
+                                                        {{ artist_group.status }}
+                                                    </button>
                                                 </div>
                                                 
                                                 <!-- Items for this artist -->
@@ -350,4 +383,46 @@
         </tbody>
     </table>
 </div>
+
+<script>
+(function () {
+    const STATUS_ORDER = ['To Pay', 'Processing', 'Prepared', 'Shipped', 'Delivered', 'Cancelled'];
+    const STATUS_CLASS = {
+        'To Pay':     'scb-topay',
+        'Processing': 'scb-processing',
+        'Prepared':   'scb-prepared',
+        'Shipped':    'scb-shipped',
+        'Delivered':  'scb-delivered',
+        'Cancelled':  'scb-cancelled',
+    };
+
+    function applyStatusStyle(btn, status) {
+        Object.values(STATUS_CLASS).forEach(cls => btn.classList.remove(cls));
+        const cls = STATUS_CLASS[status] || 'scb-topay';
+        btn.classList.add(cls);
+        btn.textContent = status;
+        btn.dataset.current = status;
+    }
+
+    window.cycleStatus = function (orderId, artistId) {
+        const btn = document.getElementById('statusBtn_' + orderId + '_' + artistId);
+        const inp = document.getElementById('statusVal_' + orderId + '_' + artistId);
+        if (!btn || !inp) return;
+
+        const current = btn.dataset.current;
+        const idx = STATUS_ORDER.indexOf(current);
+        const next = STATUS_ORDER[(idx + 1) % STATUS_ORDER.length];
+
+        inp.value = next;
+        applyStatusStyle(btn, next);
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.status-cycle-btn').forEach(function (btn) {
+            applyStatusStyle(btn, btn.dataset.current);
+        });
+    });
+})();
+</script>
+
 {% endblock %}

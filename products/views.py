@@ -121,7 +121,8 @@ def bicolikha_ai_chat(request):
 from .models import (
     Artwork, Artist, Category, Address, 
     Order, Cart, CartItem, OrderDetail, Payment, Like, Review, Notification, Shipment, SupplyInventory,
-    ArtistApplication, ArtistApplicationProduct, PopularAd, AuditLog
+    ArtistApplication, ArtistApplicationProduct, PopularAd, AuditLog,
+    Voucher, UserVoucher
 )
 
 # Forms
@@ -138,6 +139,89 @@ def _address_is_complete(address):
         return False
     required_fields = [address.street, address.brgy, address.municipality, address.zipcode, address.phone_num]
     return all((value or '').strip() for value in required_fields)
+
+
+# ── VOUCHER HELPERS ──────────────────────────────────────────────────────────
+
+def _ensure_welcome_discount_voucher():
+    """5% product discount — welcome gift."""
+    voucher, _ = Voucher.objects.get_or_create(
+        code='WELCOME5',
+        defaults={
+            'voucher_type': 'welcome',
+            'discount_percent': 5,
+            'free_shipping': False,
+            'is_active': True,
+        }
+    )
+    return voucher
+
+
+def _ensure_welcome_shipping_voucher():
+    """Free shipping — welcome gift."""
+    voucher, _ = Voucher.objects.get_or_create(
+        code='FREESHIP',
+        defaults={
+            'voucher_type': 'welcome',
+            'discount_percent': 0,
+            'free_shipping': True,
+            'is_active': True,
+        }
+    )
+    return voucher
+
+
+def _ensure_double_day_voucher_exists():
+    """Get or create the global Double-Day Voucher template."""
+    voucher, _ = Voucher.objects.get_or_create(
+        code='DOUBLEDAY',
+        defaults={
+            'voucher_type': 'double_day',
+            'discount_percent': 10,
+            'free_shipping': False,
+            'is_active': True,
+        }
+    )
+    return voucher
+
+
+def _is_double_day():
+    """Return True if today is a double-day date (e.g. 1/1, 2/2 … 12/12)."""
+    today = timezone.localdate()
+    return today.day == today.month
+
+
+def _get_vouchers_for_user(user):
+    """
+    Returns a dict with the vouchers available right now.
+    On a double-day: only the DOUBLEDAY voucher is available (takes priority).
+    Otherwise: all unused Welcome-type UserVouchers are available individually.
+
+    Keys:
+        'available_vouchers'  — list of Voucher objects
+        'welcome_uservouchers'— {code: UserVoucher} for marking used
+        'is_double_day'       — bool
+    """
+    result = {
+        'available_vouchers': [],
+        'welcome_uservouchers': {},
+        'is_double_day': False,
+    }
+
+    if _is_double_day():
+        dd_voucher = _ensure_double_day_voucher_exists()
+        result['available_vouchers'] = [dd_voucher]
+        result['is_double_day'] = True
+        return result
+
+    # Welcome vouchers — show each unused one separately
+    uvs = UserVoucher.objects.filter(
+        user=user, voucher__voucher_type='welcome', is_used=False
+    ).select_related('voucher')
+    for uv in uvs:
+        result['available_vouchers'].append(uv.voucher)
+        result['welcome_uservouchers'][uv.voucher.code] = uv
+    return result
 
 
 def _get_user_addresses(user):
@@ -628,8 +712,12 @@ def signup(request):
                     user.save() # Names are saved here automatically by the form into auth_user
                     Cart.objects.get_or_create(user=user)
 
+                    # Auto-issue two separate Welcome Vouchers to every new user
+                    UserVoucher.objects.create(user=user, voucher=_ensure_welcome_discount_voucher())
+                    UserVoucher.objects.create(user=user, voucher=_ensure_welcome_shipping_voucher())
 
                 login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+                messages.success(request, "Welcome! A 5% discount voucher and a Free Shipping voucher have been added to your account.")
                 return redirect('catalog')
             except Exception as e:
                 form.add_error(None, f"Signup Error: {e}")
@@ -1913,8 +2001,17 @@ def admin_messages(request):
 def catalog(request):
     if request.user.is_authenticated and request.user.is_staff: return redirect('admin_dashboard')
     categories = Category.objects.filter(artwork__isnull=False).distinct().order_by('category_name')
-    current_sort = request.GET.get('sort', 'latest')
+    current_sort = request.GET.get('sort', 'random')
     selected_categories = request.GET.getlist('category')
+    page = request.GET.get('page', '1')
+    
+    # Reshuffle random order on page 1 loads (every visit/refresh)
+    # Clear the seed if they switch to a different sort method
+    if current_sort == 'random' and page == '1':
+        request.session.pop('randomized_artwork_ids', None)
+    elif 'sort' in request.GET and current_sort != 'random':
+        request.session.pop('randomized_artwork_ids', None)
+
     stock_order = Case(
         When(stock_qty__gt=0, then=Value(0)),
         default=Value(1),
@@ -1925,16 +2022,33 @@ def catalog(request):
     if selected_categories:
         artworks = artworks.filter(category_id__in=selected_categories)
 
-    sort_map = {
-        'latest': ['stock_order', '-prod_id'],
-        'title_asc': ['stock_order', 'title', '-prod_id'],
-        'title_desc': ['stock_order', '-title', '-prod_id'],
-        'artist_asc': ['stock_order', 'artist__artist_name', 'title'],
-        'price_low': ['stock_order', 'price', 'title'],
-        'price_high': ['stock_order', '-price', 'title'],
-        'category_asc': ['stock_order', 'category__category_name', 'title'],
-    }
-    artworks = artworks.order_by(*sort_map.get(current_sort, sort_map['latest']))
+    if current_sort == 'random':
+        random_ids = request.session.get('randomized_artwork_ids')
+        if not random_ids:
+            all_ids = list(Artwork.objects.values_list('prod_id', flat=True))
+            import random
+            random.shuffle(all_ids)
+            request.session['randomized_artwork_ids'] = all_ids
+            random_ids = all_ids
+        
+        # Build the order sequence using Case-When, fallback to 999999 if newly added item
+        preserved = Case(
+            *[When(pk=pk, then=pos) for pos, pk in enumerate(random_ids)],
+            default=Value(999999),
+            output_field=IntegerField()
+        )
+        artworks = artworks.order_by('stock_order', preserved)
+    else:
+        sort_map = {
+            'latest': ['stock_order', '-prod_id'],
+            'title_asc': ['stock_order', 'title', '-prod_id'],
+            'title_desc': ['stock_order', '-title', '-prod_id'],
+            'artist_asc': ['stock_order', 'artist__artist_name', 'title'],
+            'price_low': ['stock_order', 'price', 'title'],
+            'price_high': ['stock_order', '-price', 'title'],
+            'category_asc': ['stock_order', 'category__category_name', 'title'],
+        }
+        artworks = artworks.order_by(*sort_map.get(current_sort, sort_map['latest']))
 
     paginator = Paginator(artworks, 12)
     page_obj = paginator.get_page(request.GET.get('page'))
@@ -2282,6 +2396,10 @@ def profile_view(request):
     
     unread_count = customer_notifications.filter(is_read=False).count()
 
+    # 6a. VOUCHER DATA for "My Vouchers" tab
+    user_all_vouchers = UserVoucher.objects.filter(user=request.user).select_related('voucher').order_by('is_used', '-date_claimed')
+    user_active_vouchers_count = user_all_vouchers.filter(is_used=False).count()
+
     # 6. RENDER
     return render(request, 'products/profile.html', {
         'address': address, 'all_addresses': all_addresses, 'orders': orders,
@@ -2289,7 +2407,12 @@ def profile_view(request):
         'artist_messages': [], 'reviewed_products': reviewed_products,
         'customer_notifications': customer_notifications, 'unread_count': unread_count, 'notif_sort': notif_sort,
         'unread_artist_count': 0,
+        # Vouchers
+        'user_all_vouchers': user_all_vouchers,
+        'user_active_vouchers_count': user_active_vouchers_count,
+        'is_double_day_today': _is_double_day(),
     })
+
 
 @login_required
 def order_detail(request, order_id):
@@ -2550,6 +2673,10 @@ def checkout_view(request):
     all_addresses = [addr for addr in _get_user_addresses(request.user) if _address_is_complete(addr)]
     selected_address = next((addr for addr in all_addresses if addr.is_default), None) or (all_addresses[0] if all_addresses else None)
 
+    # 3. VOUCHER INFO
+    voucher_info = _get_vouchers_for_user(request.user)
+    available_vouchers = voucher_info['available_vouchers']  # list of Voucher objects
+
     return render(request, 'products/checkout.html', {
         'artist_groups': artist_groups,
         'artist_group_count': artist_group_count,
@@ -2560,7 +2687,10 @@ def checkout_view(request):
         'selected_address': selected_address,
         'is_buy_now': buy_now_mode,
         'buy_now_id': buy_now_data['id'] if buy_now_data else None,
-        'buy_now_qty': buy_now_data['qty'] if buy_now_data else None
+        'buy_now_qty': buy_now_data['qty'] if buy_now_data else None,
+        # Voucher context
+        'available_vouchers': available_vouchers,
+        'is_double_day': voucher_info['is_double_day'],
     })
 
 @login_required
@@ -2624,16 +2754,49 @@ def place_order(request):
                 unique_artists = len(set(item['prod'].artist for item in order_items))
                 shipping_fee = unique_artists * 60.0
 
+                # 4b. Apply voucher if the user selected one
+                voucher_code_used = request.POST.get('voucher_code_used', '').strip()
+                applied_uservoucher = None
+                discount_amount = 0.0
+                if voucher_code_used:
+                    # Validate against DB directly — works for any voucher type
+                    try:
+                        av = Voucher.objects.get(code=voucher_code_used, is_active=True)
+                        # For welcome vouchers, verify the user actually owns an unused claim
+                        if av.voucher_type == 'welcome':
+                            uv_claim = UserVoucher.objects.filter(
+                                user=request.user, voucher=av, is_used=False
+                            ).first()
+                            if uv_claim:
+                                applied_uservoucher = uv_claim
+                                discount_amount = round(float(subtotal) * float(av.discount_percent) / 100, 2)
+                                if av.free_shipping:
+                                    shipping_fee = 0.0
+                        elif av.voucher_type == 'double_day' and _is_double_day():
+                            # Double-day: always valid today, no UserVoucher record needed
+                            discount_amount = round(float(subtotal) * float(av.discount_percent) / 100, 2)
+                    except Voucher.DoesNotExist:
+                        pass
+
+                final_amount = float(subtotal) - discount_amount + shipping_fee
+
                 # 5. Save the Master Order
                 order = Order.objects.create(
                     user=request.user, 
                     payment=new_payment, 
-                    shipment=new_shipment, # This variable is now correctly defined above
+                    shipment=new_shipment,
                     total_qty=sum(item['qty'] for item in order_items),
                     delivery_fee=shipping_fee,
-                    total_amount=float(subtotal) + shipping_fee,
+                    total_amount=final_amount,
                     status="Processing"
                 )
+
+                # Mark welcome voucher as used
+                if applied_uservoucher:
+                    from django.utils import timezone as tz
+                    applied_uservoucher.is_used = True
+                    applied_uservoucher.date_used = tz.now()
+                    applied_uservoucher.save()
 
                 # 6. Save Details, Deduct Stock, and Notify Artists
                 artist_order_items = {}
@@ -2871,10 +3034,16 @@ def search_results(request):
     matched_artworks = artworks_query.order_by(sort_mapping.get(sort_by, '-prod_id'), '-prod_id').distinct()
     matched_artists = artists_query.distinct().order_by('artist_name')
 
+    # Paginate artworks (12 per page)
+    from django.core.paginator import Paginator
+    paginator = Paginator(matched_artworks, 12)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
     context = {
         'query': query,
         'artists': matched_artists,
-        'artworks': matched_artworks,
+        'artworks': page_obj.object_list,
+        'page_obj': page_obj,
         'results_count': matched_artworks.count() + matched_artists.count(),
         'search_categories': search_categories, # For the loop
         'selected_categories': selected_categories, # For the checkboxes
