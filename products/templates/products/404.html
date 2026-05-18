@@ -1,0 +1,248 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Failed to Load | BicoLikha</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bicol-green: #5f9e40;
+            --bicol-brown: #8d5e4a;
+            --text-brown: #5d3a2d;
+            --light-cream: #faf7f5;
+            --soft-accent: #f0e6e1;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-cream);
+            color: var(--text-brown);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Abstract Artistic Background Shapes */
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 1;
+            opacity: 0.5;
+            animation: floatShape 20s infinite alternate ease-in-out;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(141, 94, 74, 0.15); /* bicol-brown */
+            top: -100px;
+            left: -100px;
+        }
+
+        .shape-2 {
+            width: 500px;
+            height: 500px;
+            background: rgba(95, 158, 64, 0.12); /* bicol-green */
+            bottom: -150px;
+            right: -100px;
+            animation-delay: -5s;
+        }
+
+        .shape-3 {
+            width: 300px;
+            height: 300px;
+            background: rgba(233, 252, 217, 0.6);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -10s;
+        }
+
+        @keyframes floatShape {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, -50px) scale(1.1); }
+            100% { transform: translate(-30px, 30px) scale(0.95); }
+        }
+
+        /* Error Card */
+        .error-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(141, 94, 74, 0.15);
+            border-radius: 30px;
+            padding: 50px 40px;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(93, 58, 45, 0.08);
+            z-index: 10;
+            position: relative;
+            transform: translateY(30px);
+            opacity: 0;
+            animation: cardAppear 0.8s forwards cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        @keyframes cardAppear {
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Artistic Icon Area */
+        .art-icon-container {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            margin: 0 auto 30px;
+            background: linear-gradient(135deg, rgba(141, 94, 74, 0.1), rgba(95, 158, 64, 0.1));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulseIcon 3s infinite ease-in-out;
+        }
+
+        @keyframes pulseIcon {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(141, 94, 74, 0.15); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px 10px rgba(141, 94, 74, 0.08); }
+        }
+
+        .art-logo-img {
+            width: 75px;
+            height: auto;
+            filter: drop-shadow(0 8px 15px rgba(141, 94, 74, 0.25));
+            animation: floatLogo 4s infinite ease-in-out;
+        }
+
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(3deg); }
+        }
+
+        /* Typography */
+        .error-code {
+            font-family: 'Inter', sans-serif;
+            font-size: 5.5rem;
+            font-weight: 900;
+            color: var(--bicol-brown);
+            line-height: 1;
+            margin-bottom: 10px;
+            letter-spacing: -3px;
+        }
+
+        .error-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-brown);
+            margin-bottom: 15px;
+            text-transform: lowercase;
+            letter-spacing: -0.5px;
+        }
+
+        .error-desc {
+            font-size: 1rem;
+            color: #6c757d;
+            line-height: 1.6;
+            margin-bottom: 35px;
+            font-weight: 500;
+        }
+
+        /* Premium Buttons */
+        .btn-gallery {
+            background-color: var(--bicol-brown);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 40px;
+            font-weight: 800;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 25px rgba(141, 94, 74, 0.25);
+        }
+
+        .btn-gallery:hover {
+            background-color: #754b39;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(141, 94, 74, 0.35);
+        }
+
+        .btn-gallery:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-back-home {
+            background-color: transparent;
+            color: var(--bicol-brown);
+            border: 2px solid var(--bicol-brown);
+            border-radius: 50px;
+            padding: 12px 35px;
+            font-weight: 800;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-back-home:hover {
+            background-color: rgba(141, 94, 74, 0.05);
+            color: var(--bicol-brown);
+            transform: translateY(-2px);
+        }
+
+        /* Unique element ID for browser testing */
+        #bicolikha-404-canvas {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Art -->
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+    <div class="bg-shape shape-3"></div>
+
+    <!-- Error Card -->
+    <div class="error-card shadow">
+        <div class="art-icon-container">
+            <img src="{% static 'images/Vector1.png' %}" alt="BicoLikha Logo" class="art-logo-img">
+        </div>
+        
+        <h1 class="error-code">404</h1>
+        <h2 class="error-title">failed to load.</h2>
+        <p class="error-desc">
+            The piece, collection, or path you are looking for is not within our gallery's system.<br>
+            It may have been relocated or is currently unavailable.
+        </p>
+
+        <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+            <a href="{% url 'catalog' %}" class="btn-gallery">
+                <i class="fas fa-store"></i> Return to Shop
+            </a>
+            <a href="javascript:history.back()" class="btn-back-home">
+                <i class="fas fa-arrow-left"></i> Go Back
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>

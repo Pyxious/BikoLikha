@@ -1,4 +1,4 @@
-from django.urls import path, include
+from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from . import views
@@ -68,6 +68,9 @@ urlpatterns = [
     path('management/notify-artist/<int:order_id>/<int:artist_id>/', views.notify_artist, name='notify_artist'),
     path('management/reports/', views.admin_reports, name='admin_reports'),
     path('management/security-logs/', views.admin_security_logs, name='admin_security_logs'),
+    
+    # Catch-all route to display custom "failed to load" page for invalid URLs (excluding media, static, and admin)
+    re_path(r'^(?!(media|static|admin)/).*$', views.custom_page_not_found),
 ]
 
 # This is where your error was happening. 

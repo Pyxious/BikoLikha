@@ -73,9 +73,13 @@
     .qty-val::-webkit-inner-spin-button, 
     .qty-val::-webkit-outer-spin-button { 
         -webkit-appearance: none; 
+        appearance: none; 
         margin: 0; 
     }
-    .qty-val[type=number] { -moz-appearance: textfield; } 
+    .qty-val[type=number] { 
+        -moz-appearance: textfield; 
+        appearance: textfield; 
+    } 
 
     .stock-info { font-style: italic; color: #ccc; font-size: 0.85rem; }
 

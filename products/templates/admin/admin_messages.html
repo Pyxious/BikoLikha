@@ -29,6 +29,40 @@
     .chat-footer { padding: 20px; background: white; border-top: 1px solid #eee; display: flex; gap: 12px; align-items: center; }
     .message-input { background: #f5f5f5; border: 1px solid #eee; border-radius: 25px; padding: 10px 20px; flex-grow: 1; outline: none; transition: 0.2s; }
     .message-input:focus { background: white; border-color: var(--sidebar-brown); box-shadow: 0 0 0 3px rgba(93, 58, 45, 0.1); }
+
+    /* Date Separator */
+    .chat-date-separator {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 15px 0;
+        justify-content: center;
+        width: 100%;
+    }
+    .chat-date-separator::before,
+    .chat-date-separator::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px dashed rgba(141, 94, 74, 0.2);
+    }
+    .chat-date-separator::before {
+        margin-right: 15px;
+    }
+    .chat-date-separator::after {
+        margin-left: 15px;
+    }
+    .chat-date-separator span {
+        background: #f0ebe6;
+        color: #8d5e4a;
+        font-weight: 700;
+        font-size: 0.72rem;
+        padding: 5px 16px;
+        border-radius: 20px;
+        letter-spacing: 0.5px;
+        box-shadow: 0 2px 5px rgba(141, 94, 74, 0.05);
+        text-transform: uppercase;
+        border: 1px solid rgba(141, 94, 74, 0.1);
+    }
 </style>
 
 <div class="messaging-container">
@@ -75,12 +109,21 @@
             {% for msg in messages_list %}
     <!-- Only show messages where the sender is NOT System -->
     {% if msg.sender_role != 'System' %}
+        {% ifchanged msg.timestamp|date:"Y-m-d" %}
+            <div class="chat-date-separator">
+                <span>{{ msg.timestamp|date:"F d, Y" }}</span>
+            </div>
+        {% endifchanged %}
         {% if msg.sender_role == 'Admin' %}
-            <div class="msg-bubble msg-sent">{{ msg.message_text }}</div>
+            <div class="msg-bubble msg-sent d-flex flex-column">
+                <span>{{ msg.message_text }}</span>
+                <span class="text-white-50 small mt-1 align-self-end" style="font-size: 0.65rem;">{{ msg.timestamp|date:"M d, Y h:i A" }}</span>
+            </div>
         {% else %}
-            <div class="msg-bubble msg-received">
+            <div class="msg-bubble msg-received d-flex flex-column">
                 <div class="fw-bold text-success small mb-1"><i class="fas fa-check-circle me-1"></i> STATUS: {{ msg.status_update }}</div>
-                {{ msg.message_text }}
+                <span>{{ msg.message_text }}</span>
+                <span class="text-muted small mt-1 align-self-start" style="font-size: 0.65rem;">{{ msg.timestamp|date:"M d, Y h:i A" }}</span>
             </div>
         {% endif %}
     {% endif %}

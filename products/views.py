@@ -244,7 +244,17 @@ def _create_or_update_address_from_post(request, user, instance=None):
     if not all([street, brgy, municipality, zipcode, phone]):
         raise ValueError("Please complete all address fields before saving.")
 
-    address = instance or Address(user=user)
+    if instance is None:
+        # Reuse any empty placeholder address to keep user profile picture intact
+        placeholder = None
+        for existing in _get_user_addresses(user):
+            if not _address_is_complete(existing):
+                placeholder = existing
+                break
+        address = placeholder or Address(user=user)
+    else:
+        address = instance
+
     address.street = street
     address.brgy = brgy
     address.municipality = municipality
@@ -254,7 +264,7 @@ def _create_or_update_address_from_post(request, user, instance=None):
     address.longitude = request.POST.get('lng') or None
 
     if instance is None:
-        has_complete_address = any(_address_is_complete(existing) for existing in _get_user_addresses(user))
+        has_complete_address = any(_address_is_complete(existing) for existing in _get_user_addresses(user) if existing.pk != address.pk)
         address.is_default = not has_complete_address
 
     address.save()
@@ -1341,14 +1351,26 @@ def admin_products(request):
 
     today = timezone.localdate()
     sales_days = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
-    sales_rows = Order.objects.exclude(status='Cancelled').filter(
-        created_at__date__gte=sales_days[0],
-        created_at__date__lte=today
-    ).annotate(day=TruncDate('created_at')).values('day').annotate(total=Sum('total_amount')).order_by('day')
-    sales_by_day = {row['day']: float(row['total'] or 0) for row in sales_rows}
+    
+    # Use datetime range and aggregate/group in python to avoid database CONVERT_TZ timezone failures
+    start_dt = timezone.make_aware(datetime.combine(sales_days[0], datetime.min.time()))
+    end_dt = timezone.make_aware(datetime.combine(today, datetime.max.time()))
+    
+    sales_orders = Order.objects.exclude(status='Cancelled').filter(
+        created_at__gte=start_dt,
+        created_at__lte=end_dt
+    )
+    
+    sales_by_day = {day: 0.0 for day in sales_days}
+    for order in sales_orders:
+        local_created_at = timezone.localtime(order.created_at)
+        order_date = local_created_at.date()
+        if order_date in sales_by_day:
+            sales_by_day[order_date] += float(order.total_amount or 0)
+            
     sales_chart_data = {
         'labels': [day.strftime('%a') for day in sales_days],
-        'values': [sales_by_day.get(day, 0) for day in sales_days],
+        'values': [sales_by_day[day] for day in sales_days],
     }
 
     # 6. RENDER
@@ -2310,10 +2332,14 @@ def profile_view(request):
     active_tab = request.GET.get('tab', 'account')
     status_tab = request.GET.get('status', 'all')
     
-    # Primary address for Account Info display
-    address = _get_primary_address(request.user)
+    # Primary/default address record to hold the profile picture.
+    # If no address record exists at all, we create a default placeholder address.
+    user_addresses = _get_user_addresses(request.user)
+    address = user_addresses.filter(is_default=True).first() or user_addresses.first()
+    if not address:
+        address = Address.objects.create(user=request.user, is_default=True)
     
-    # Full list for the Address section
+    # Full list for the Address section (only complete ones are shown)
     all_addresses = [addr for addr in _get_user_addresses(request.user) if _address_is_complete(addr)]
     
     # Customer accounts no longer expose artist/seller functions. Artist records
@@ -2823,7 +2849,8 @@ def place_order(request):
                 for item in order_items:
                     OrderDetail.objects.create(
                         order=order, product=item['prod'], price=item['prod'].price,
-                        quantity=item['qty'], subtotal=item['prod'].price * item['qty']
+                        quantity=item['qty'], subtotal=item['prod'].price * item['qty'],
+                        item_status='Processing'
                     )
                     # Inventory Management
                     if item['prod'].stock_qty is not None:
@@ -3187,4 +3214,9 @@ def forgot_password_reset(request):
             return redirect('login')
 
     return render(request, 'registration/forgot_password_reset.html')
+
+
+def custom_page_not_found(request, exception=None):
+    return render(request, 'products/404.html', status=404)
+
 

@@ -97,15 +97,465 @@
 
     @media (max-width: 1199px) { .catalog-grid { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 768px) { .catalog-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    /* --- Catalog Hero Section --- */
+    .catalog-hero {
+        background: linear-gradient(135deg, #e9fcd9 0%, #fff7f2 50%, #fbf8f5 100%);
+        border-radius: 24px;
+        padding: 50px 48px;
+        margin-bottom: 48px;
+        position: relative;
+        overflow: hidden;
+        border: 1.5px solid rgba(141, 94, 74, 0.12);
+        box-shadow: 0 10px 30px rgba(95, 158, 64, 0.04);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 40px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .catalog-hero:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 40px rgba(95, 158, 64, 0.08);
+    }
+    
+    .catalog-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(95, 158, 64, 0.15) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .catalog-hero::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -10%;
+        width: 250px;
+        height: 250px;
+        background: radial-gradient(circle, rgba(141, 94, 74, 0.08) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .hero-content {
+        max-width: 680px;
+        position: relative;
+        z-index: 2;
+        text-align: left;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background-color: rgba(95, 158, 64, 0.1);
+        color: var(--bicol-green);
+        padding: 6px 14px;
+        border-radius: 99px;
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 20px;
+        border: 1px solid rgba(95, 158, 64, 0.15);
+    }
+
+    .hero-title {
+        font-size: 3.2rem;
+        font-weight: 900;
+        color: var(--text-brown);
+        line-height: 1.1;
+        margin-bottom: 18px;
+        letter-spacing: -0.04em;
+        text-transform: lowercase;
+    }
+
+    .hero-title span.brand-name {
+        color: var(--bicol-green);
+        position: relative;
+        display: inline-block;
+    }
+
+    .hero-title span.brand-name::after {
+        content: '';
+        position: absolute;
+        bottom: 8px;
+        left: 0;
+        width: 100%;
+        height: 8px;
+        background-color: rgba(95, 158, 64, 0.12);
+        z-index: -1;
+        border-radius: 4px;
+    }
+
+    .hero-subtitle {
+        font-size: 1.02rem;
+        line-height: 1.6;
+        color: #6b5c55;
+        margin-bottom: 28px;
+        font-weight: 500;
+    }
+
+    .hero-features {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        margin-bottom: 32px;
+    }
+
+    .hero-feature-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--text-brown);
+    }
+
+    .hero-feature-item i {
+        color: var(--bicol-green);
+        font-size: 1rem;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .hero-btn-primary {
+        background-color: var(--bicol-green);
+        color: white;
+        border-radius: 99px;
+        padding: 12px 28px;
+        font-size: 0.88rem;
+        font-weight: 800;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(95, 158, 64, 0.15);
+        border: none;
+    }
+
+    .hero-btn-primary:hover {
+        background-color: #4b8032;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(95, 158, 64, 0.25);
+        color: white;
+    }
+
+    .hero-btn-secondary {
+        background-color: transparent;
+        color: var(--nav-brown);
+        border: 2px solid rgba(141, 94, 74, 0.3);
+        border-radius: 99px;
+        padding: 11px 28px;
+        font-size: 0.88rem;
+        font-weight: 800;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .hero-btn-secondary:hover {
+        background-color: rgba(141, 94, 74, 0.05);
+        border-color: var(--nav-brown);
+        transform: translateY(-2px);
+        color: var(--nav-brown);
+    }
+
+    /* Right side illustration / floating elements */
+    .hero-artwork-illustration {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        max-width: 380px;
+        position: relative;
+        min-height: 280px;
+    }
+
+    /* Stack of gorgeous styled card frames simulating art */
+    .art-stack {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .art-stack-card {
+        background: white;
+        border-radius: 16px;
+        padding: 12px;
+        box-shadow: 0 15px 35px rgba(93, 58, 45, 0.06);
+        border: 1px solid rgba(141, 94, 74, 0.08);
+        position: absolute;
+        transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .art-stack-card.card-1 {
+        transform: rotate(-10deg) translateX(-35px) translateY(-10px);
+        z-index: 1;
+        width: 160px;
+        height: 200px;
+    }
+
+    .art-stack-card.card-2 {
+        transform: rotate(10deg) translateX(45px) translateY(15px);
+        z-index: 2;
+        width: 170px;
+        height: 210px;
+        background: linear-gradient(135deg, #fff 0%, #faf6f0 100%);
+    }
+
+    .art-stack-card.card-3 {
+        transform: rotate(-2deg) translateY(0px);
+        z-index: 3;
+        width: 180px;
+        height: 220px;
+        background: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .art-stack-card .card-art-preview {
+        width: 100%;
+        height: 75%;
+        border-radius: 10px;
+        background: linear-gradient(45deg, #ffefe2 0%, #e9fcd9 100%);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+    .art-stack-card .card-art-preview i {
+        font-size: 2.2rem;
+        color: rgba(141, 94, 74, 0.35);
+        transition: all 0.3s;
+    }
+
+    .art-stack-card:hover .card-art-preview i {
+        transform: scale(1.1) rotate(5deg);
+        color: var(--bicol-green);
+    }
+
+    .art-stack-card .card-art-details {
+        padding: 8px 4px 2px;
+        text-align: left;
+    }
+
+    .art-stack-card .card-art-title {
+        font-size: 0.72rem;
+        font-weight: 800;
+        color: var(--text-brown);
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .art-stack-card .card-art-artist {
+        font-size: 0.62rem;
+        color: #8f7c72;
+        font-weight: 600;
+        display: block;
+    }
+
+    /* Fan-out animation on hover */
+    .art-stack:hover .art-stack-card.card-1 {
+        transform: rotate(-18deg) translateX(-65px) translateY(-15px);
+    }
+
+    .art-stack:hover .art-stack-card.card-2 {
+        transform: rotate(18deg) translateX(75px) translateY(20px);
+    }
+
+    .art-stack:hover .art-stack-card.card-3 {
+        transform: rotate(0deg) translateY(-10px) scale(1.05);
+    }
+
+    /* Floating badges */
+    .floating-badge {
+        position: absolute;
+        background: white;
+        padding: 8px 14px;
+        border-radius: 99px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        border: 1px solid rgba(141, 94, 74, 0.08);
+        font-size: 0.72rem;
+        font-weight: 800;
+        color: var(--text-brown);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        z-index: 4;
+        animation: float 4s ease-in-out infinite;
+    }
+
+    .floating-badge.fb-1 {
+        top: 10%;
+        left: -15%;
+        animation-delay: 0s;
+    }
+
+    .floating-badge.fb-2 {
+        bottom: 8%;
+        right: -15%;
+        animation-delay: 2s;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+    }
+
+    @media (max-width: 991px) {
+        .catalog-hero {
+            flex-direction: column;
+            padding: 40px 30px;
+            gap: 30px;
+            text-align: center;
+        }
+        .hero-content {
+            max-width: 100%;
+            text-align: center;
+        }
+        .hero-features {
+            justify-content: center;
+        }
+        .hero-actions {
+            justify-content: center;
+        }
+        .hero-artwork-illustration {
+            width: 100%;
+            max-width: 320px;
+            min-height: 240px;
+        }
+        .floating-badge.fb-1 {
+            left: -5%;
+        }
+        .floating-badge.fb-2 {
+            right: -5%;
+        }
+    }
 </style>
 
 <div class="catalog-shell">
     <div class="breadcrumb-nav">
+        <a href="{% url 'catalog' %}" style="text-decoration: none; color: inherit; transition: color 0.2s;">Home</a>
+        <span class="mx-2" style="color: #bbb; font-weight: 400;">/</span>
+        <span class="breadcrumb-active">Catalog</span>
     </div>
 
-    <div class="catalog-header">
-        <div>
+    <!-- STUNNING WELCOME HERO BANNER -->
+    <div class="catalog-hero" id="catalog-hero-banner">
+        <div class="hero-content">
+            <span class="hero-badge"></i>Marhay na pag-abot (Welcome)</span>
+            <h1 class="hero-title">welcome to <span class="brand-name">BicoLikha</span></h1>
+            <p class="hero-subtitle">Discover the vibrant soul of Bicolano artistry. Explore our curated collection of hand-crafted masterpieces, local innovations, and unique cultural expressions by our finest regional creators.</p>
             
+            <div class="hero-features">
+                <div class="hero-feature-item">
+            
+                    <span>100% Authentic Art</span>
+                </div>
+                <div class="hero-feature-item">
+                    <span>Supporting Local Creators</span>
+                </div>
+                <div class="hero-feature-item">
+                    
+                    <span>Safe Regional Delivery</span>
+                </div>
+            </div>
+
+            <div class="hero-actions">
+                <a href="#artworks-grid-section" class="hero-btn-primary" id="btn-explore-collection">
+                    </i> Explore Collection
+                </a>
+                <a href="{% url 'about' %}" class="hero-btn-secondary" id="btn-our-story">
+                    Our Story
+                </a>
+            </div>
+        </div>
+        
+        <div class="hero-artwork-illustration d-none d-md-flex">
+            <div class="art-stack">
+                <!-- Stack Card 1 (Back) -->
+                <div class="art-stack-card card-1">
+                    <div class="card-art-preview" style="background: linear-gradient(45deg, #d8c1b6, #e9fcd9);">
+                        {% if artworks.2 and artworks.2.image %}
+                            <img src="{{ artworks.2.image.url }}" alt="{{ artworks.2.title }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 10px; position: absolute; top: 0; left: 0;">
+                        {% else %}
+                            <i class="fas fa-image"></i>
+                        {% endif %}
+                    </div>
+                    <div class="card-art-details">
+                        <span class="card-art-title">{{ artworks.2.title|default:"Mayon Echoes" }}</span>
+                        <span class="card-art-artist">{{ artworks.2.artist.artist_name|default:"Bicolano Artist" }}</span>
+                    </div>
+                </div>
+                <!-- Stack Card 2 (Middle) -->
+                <div class="art-stack-card card-2">
+                    <div class="card-art-preview" style="background: linear-gradient(45deg, #e9fcd9, #fbf8f5);">
+                        {% if artworks.1 and artworks.1.image %}
+                            <img src="{{ artworks.1.image.url }}" alt="{{ artworks.1.title }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 10px; position: absolute; top: 0; left: 0;">
+                        {% else %}
+                            <i class="fas fa-mountain-sun"></i>
+                        {% endif %}
+                    </div>
+                    <div class="card-art-details">
+                        <span class="card-art-title">{{ artworks.1.title|default:"Rural Serenity" }}</span>
+                        <span class="card-art-artist">{{ artworks.1.artist.artist_name|default:"Local Artisan" }}</span>
+                    </div>
+                </div>
+                <!-- Stack Card 3 (Front) -->
+                <div class="art-stack-card card-3">
+                    <div class="card-art-preview" style="background: linear-gradient(45deg, #fbf8f5, #ffefe2);">
+                        {% if artworks.0 and artworks.0.image %}
+                            <img src="{{ artworks.0.image.url }}" alt="{{ artworks.0.title }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 10px; position: absolute; top: 0; left: 0;">
+                        {% else %}
+                            <i class="fas fa-palette"></i>
+                        {% endif %}
+                    </div>
+                    <div class="card-art-details">
+                        <span class="card-art-title">{{ artworks.0.title|default:"Bicol Harvest" }}</span>
+                        <span class="card-art-artist">{{ artworks.0.artist.artist_name|default:"Master Painter" }}</span>
+                    </div>
+                </div>
+                
+                <!-- Floating Badges -->
+                <div class="floating-badge fb-1">
+                    
+                    <span>Premium Quality</span>
+                </div>
+                <div class="floating-badge fb-2">
+                
+                    <span>Handcrafted</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CATALOG HEADER / FILTER BAR -->
+    <div class="catalog-header" id="artworks-grid-section">
+        <div>
+            <h2 class="catalog-title">our collection</h2>
         </div>
         
         <div class="catalog-tools">
@@ -131,7 +581,7 @@
                 </div>
 
                 <select name="sort" class="catalog-select shadow-sm">
-                    <option value="random" {% if current_sort == 'random' %}selected{% endif %}>Random Displays</option>
+                    <option value="random" {% if current_sort == 'random' %}selected{% endif %}>Random</option>
                     <option value="latest" {% if current_sort == 'latest' %}selected{% endif %}>Latest</option>
                     <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
                     <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
