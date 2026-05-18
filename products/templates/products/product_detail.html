@@ -194,8 +194,7 @@
             <div class="section-body">
                 <a href="{% url 'artist_detail' product.artist.artist_id %}" style="color: var(--text-brown); text-decoration: underline;">
                     {{ product.artist.artist_name }}
-                </a>.
-                {{ product.artist.artist_description|truncatewords:30|default:"Verified Local Artist" }}
+                </a>
             </div>
 
             <hr class="sep-line" style="border-top-style: dashed;">

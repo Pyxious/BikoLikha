@@ -1897,7 +1897,7 @@ def _export_artist_sales_pdf(report):
 def admin_reports(request):
     sales = Order.objects.exclude(status='Cancelled').aggregate(total_revenue=Sum('total_amount'), total_items=Sum('total_qty'))
     top_products = OrderDetail.objects.values('product__title').annotate(total_sold=Sum('quantity'), total_earned=Sum('subtotal')).order_by('-total_sold')[:5]
-    audit_logs = AuditLog.objects.select_related('user').order_by('-timestamp')[:20]
+    audit_logs = AuditLog.objects.select_related('user').order_by('-timestamp')[:10]
     biweekly_report = _get_artist_biweekly_report(request)
 
     if request.GET.get('export') == 'csv':
@@ -1914,6 +1914,26 @@ def admin_reports(request):
     }
     context.update(biweekly_report)
     return render(request, 'admin/admin_reports.html', context)
+
+@user_passes_test(lambda u: u.is_staff, login_url='admin_login')
+def admin_security_logs(request):
+    query = request.GET.get('q', '').strip()
+    logs_list = AuditLog.objects.select_related('user').order_by('-timestamp')
+    
+    if query:
+        logs_list = logs_list.filter(
+            Q(action__icontains=query) |
+            Q(user__username__icontains=query)
+        )
+        
+    paginator = Paginator(logs_list, 20)  # Show 20 logs per page
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
+    return render(request, 'admin/admin_security_logs.html', {
+        'page_obj': page_obj,
+        'query': query,
+    })
 
 @user_passes_test(lambda u: u.is_staff, login_url='admin_login')
 def admin_manage_artists(request):
@@ -3092,7 +3112,9 @@ def submit_review(request):
             description=request.POST.get('description'),
             image=request.FILES.get('review_image')
         )
-        return redirect('/profile/?tab=purchases&status=completed')
+        
+        next_url = request.POST.get('next') or request.META.get('HTTP_REFERER') or '/profile/?tab=purchases&status=completed'
+        return redirect(next_url)
 
 
 import re

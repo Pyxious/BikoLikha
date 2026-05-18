@@ -1548,8 +1548,7 @@
             {% for message in messages %}
             <div class="profile-alert {% if message.tags == 'success' %}success{% endif %}">
                 <i
-                    class="fas {% if message.tags == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %} me-2"></i>{{
-                message }}
+                    class="fas {% if message.tags == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %} me-2"></i>{{ message }}
             </div>
             {% endfor %}
             {% endif %}
@@ -1728,12 +1727,9 @@
                     <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
                         <div>
                             <div class="order-label">Order #BK-{{ order.order_id }}</div>
-                            <div class="order-id-text">{{ order.artist_group_count }} artist group{{
-                                order.artist_group_count|pluralize }}</div>
-                            <div class="order-title-text">{{ order.item_count }} item{{ order.item_count|pluralize }}
-                            </div>
-                            <div class="order-meta-line fw-bold" style="color:#8d5e4a;">&#8369;{{ order.total_amount }}
-                            </div>
+                            <div class="order-id-text">{{ order.artist_group_count }} artist group{{ order.artist_group_count|pluralize }}</div>
+                            <div class="order-title-text">{{ order.item_count }} item{{ order.item_count|pluralize }}</div>
+                            <div class="order-meta-line fw-bold" style="color:#8d5e4a;">&#8369;{{ order.total_amount }}</div>
                             <div class="order-meta-line">
                                 {% if order.order_date %}
                                 {{ order.order_date|date:"F d, Y h:i A" }}
@@ -1750,11 +1746,8 @@
                             <div class="artist-order-head">
                                 <div>
                                     <div class="artist-order-name">{{ group.artist.artist_name }}</div>
-                                    <div class="artist-order-meta">{{ group.item_count }} item{{
-                                        group.item_count|pluralize }} · Products by this artist</div>
-                                    <div class="artist-order-meta">Items subtotal: &#8369;{{
-                                        group.subtotal|floatformat:2 }} · Shipping: &#8369;{{
-                                        group.shipping_fee|floatformat:2 }}</div>
+                                    <div class="artist-order-meta">{{ group.item_count }} item{{ group.item_count|pluralize }} · Products by this artist</div>
+                                    <div class="artist-order-meta">Items subtotal: &#8369;{{ group.subtotal|floatformat:2 }} · Shipping: &#8369;{{ group.shipping_fee|floatformat:2 }}</div>
                                 </div>
                                 <div class="artist-order-status {{ group.status|lower|slugify }}">
                                     {{ group.status }}
@@ -1857,14 +1850,12 @@
                         <div class="flex-grow-1">
                             <div class="d-flex justify-content-between align-items-start gap-3">
                                 <div>
-                                    <h6 class="fw-bold mb-1" style="color: #5d3a2d;">Order #BK-{{ n.order.order_id }}
-                                    </h6>
+                                    <h6 class="fw-bold mb-1" style="color: #5d3a2d;">Order #BK-{{ n.order.order_id }}</h6>
                                     <p class="mb-0 text-muted small" style="line-height: 1.4;">{{ n.message_text }}</p>
                                 </div>
                                 <!-- Date Display -->
                                 <div class="text-end" style="min-width: 80px;">
-                                    <small class="text-muted fw-bold" style="font-size: 0.7rem;">{{
-                                        n.timestamp|timesince }} ago</small>
+                                    <small class="text-muted fw-bold" style="font-size: 0.7rem;">{{ n.timestamp|timesince }} ago</small>
                                     {% if not n.is_read %}
                                     <div class="mt-1"><span class="badge bg-danger rounded-circle p-1"
                                             style="width:8px; height:8px; display:inline-block;"> </span></div>
@@ -2038,6 +2029,7 @@
             <form method="POST" action="{% url 'submit_review' %}" enctype="multipart/form-data">
                 {% csrf_token %}
                 <input type="hidden" name="product_id" value="{{ item.product.prod_id }}">
+                <input type="hidden" name="next" value="/profile/?tab=purchases&status=completed">
                 <div class="del-header">
                     <h5 class="mb-0 fw-bold">Rate Product</h5>
                 </div>
@@ -2100,9 +2092,7 @@
                 {% if order.payment.method == "Mamaya Online Payment" %}
                 <div class="bg-light p-3 rounded-4 mb-3 border">
                     <p class="text-dark small mb-1"><b>Refund Notice:</b></p>
-                    <p class="text-muted small mb-0">Since you paid via <b>Mamaya Online</b>, your total of <b>₱{{
-                            order.total_amount }}</b> will be automatically credited back to your account in <b>24
-                            hours</b>.</p>
+                    <p class="text-muted small mb-0">Since you paid via <b>Mamaya Online</b>, your total of <b>₱{{ order.total_amount }}</b> will be automatically credited back to your account in <b>24 hours</b>.</p>
                 </div>
                 {% else %}
                 <p class="text-muted small">Order #BK-{{ order.order_id }} will be cancelled and this action cannot be

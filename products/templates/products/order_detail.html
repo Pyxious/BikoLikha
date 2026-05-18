@@ -73,7 +73,7 @@
     }
     .detail-grid {
         display: grid;
-        grid-template-columns: 300px 1fr;
+        grid-template-columns: 280px 1fr 300px;
         gap: 28px;
         margin-bottom: 26px;
     }
@@ -469,6 +469,30 @@
                         {% endfor %}
                     </div>
                 </div>
+
+                <div class="detail-panel" style="background: #fcfaf8;">
+                    <div class="panel-title mb-3">Payment Summary</div>
+                    <div class="summary-row">
+                        <span>Merchandise Subtotal</span>
+                        <strong>&#8369;{{ subtotal }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping Fee</span>
+                        <strong>&#8369;{{ shipping_fee }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Payment Method</span>
+                        <strong>{{ order.payment.method|default:"Cash on Delivery" }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Payment Status</span>
+                        <strong>{{ order.payment.status|default:"Pending" }}</strong>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Order Total</span>
+                        <span>&#8369;{{ order.total_amount }}</span>
+                    </div>
+                </div>
             </div>
 
             <div class="detail-panel" id="order-items">
@@ -525,36 +549,10 @@
                 {% endfor %}
             </div>
 
-            <div class="summary-box">
-                <div class="detail-actions">
-                    {% if order.has_unrated_items %}
-                        <div class="detail-sub">You can rate each delivered item from this page.</div>
-                    {% endif %}
-                </div>
-                <div class="summary-card">
-                    <div class="panel-title mb-3">Payment Summary</div>
-                    <div class="summary-row">
-                        <span>Merchandise Subtotal</span>
-                        <strong>&#8369;{{ subtotal }}</strong>
-                    </div>
-                    <div class="summary-row">
-                        <span>Shipping Fee</span>
-                        <strong>&#8369;{{ shipping_fee }}</strong>
-                    </div>
-                    <div class="summary-row">
-                        <span>Payment Method</span>
-                        <strong>{{ order.payment.method|default:"Cash on Delivery" }}</strong>
-                    </div>
-                    <div class="summary-row">
-                        <span>Payment Status</span>
-                        <strong>{{ order.payment.status|default:"Pending" }}</strong>
-                    </div>
-                    <div class="summary-row total">
-                        <span>Order Total</span>
-                        <span>&#8369;{{ order.total_amount }}</span>
-                    </div>
-                </div>
+            {% if order.has_unrated_items %}
+            <div class="mt-4 pt-3 text-start" style="border-top: 1px dashed #d8c1b6;">
             </div>
+            {% endif %}
         </div>
     </div>
 </div>
@@ -566,6 +564,7 @@
             <form method="POST" action="{% url 'submit_review' %}" enctype="multipart/form-data">
                 {% csrf_token %}
                 <input type="hidden" name="product_id" value="{{ item.product.prod_id }}">
+                <input type="hidden" name="next" value="{% url 'order_detail' order.order_id %}">
                 <div class="del-header"><h5 class="mb-0 fw-bold">Rate Product</h5></div>
                 <div class="modal-body p-4 text-start">
                     <div class="mb-3">

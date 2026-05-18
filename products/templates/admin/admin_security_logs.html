@@ -1,0 +1,115 @@
+{% extends 'admin/management_base.html' %}
+
+{% block management_content %}
+<style>
+    .logs-header { background: #5d3a2d; color: white; border-radius: 15px; padding: 30px; margin-bottom: 30px; position: relative; overflow: hidden; }
+    .logs-header::after { content: "\f502"; font-family: "Font Awesome 5 Free"; font-weight: 900; position: absolute; right: 30px; top: 10px; font-size: 8rem; opacity: 0.1; }
+    
+    .table-logs { font-size: 0.88rem; }
+    .table-logs thead { background: var(--header-green, #e9fcd9); color: #5d3a2d; }
+    
+    .btn-back { border: 1px solid #ddd; border-radius: 8px; font-size: 0.85rem; font-weight: 600; color: #666; transition: 0.3s; background: white; text-decoration: none; }
+    .btn-back:hover { background: #f8f9fa; border-color: #8d5e4a; color: #8d5e4a; }
+    
+    .search-logs-box { max-width: 400px; }
+    
+    .pagination .page-link { color: #5d3a2d; border-radius: 8px; margin: 0 3px; }
+    .pagination .page-item.active .page-link { background-color: #5d3a2d; border-color: #5d3a2d; color: white; }
+    .pagination .page-link:hover { background-color: #f8f9fa; color: #8d5e4a; }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <a href="{% url 'admin_reports' %}" class="btn btn-back px-3 py-2 shadow-sm">
+        <i class="fas fa-arrow-left me-2"></i>Back to Reports
+    </a>
+</div>
+
+<!-- HEADER BANNER -->
+<div class="logs-header shadow-sm">
+    <h3 class="fw-bold mb-1">Full Security Logs</h3>
+    <p class="opacity-75 mb-0">Trace and audit administrative operations and system security events in real-time.</p>
+</div>
+
+<!-- SEARCH & FILTER BAR -->
+<div class="p-4 bg-white shadow-sm mb-4" style="border-radius: 15px; border: 1px solid #eee;">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <h5 class="fw-bold mb-0" style="color: #5d3a2d;"><i class="fas fa-history me-2 text-success"></i>System Audit Trail</h5>
+        <form method="GET" class="search-logs-box d-flex gap-2">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0" style="border-color: #ced4da; border-radius: 8px 0 0 8px;"><i class="fas fa-search text-muted"></i></span>
+                <input type="text" name="q" value="{{ query }}" class="form-control border-start-0" placeholder="Search user or action..." style="border-radius: 0 8px 8px 0;" aria-label="Search security logs">
+            </div>
+            <button type="submit" class="btn text-white px-3" style="background:#5d3a2d; border-radius:8px;">Search</button>
+            {% if query %}
+                <a href="{% url 'admin_security_logs' %}" class="btn btn-light border px-3" style="border-radius:8px;">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <hr class="my-4">
+
+    <!-- AUDIT TRAIL TABLE -->
+    <div class="table-responsive">
+        <table class="table table-logs table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-3 py-3" style="width: 220px;">Timestamp</th>
+                    <th class="py-3" style="width: 180px;">User/Administrator</th>
+                    <th class="py-3">Action Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in page_obj %}
+                <tr>
+                    <td class="ps-3 text-muted">{{ log.timestamp|date:"F d, Y · I:M A" }}</td>
+                    <td class="fw-bold">
+                        <span class="badge bg-light text-dark p-2 border"><i class="fas fa-user-shield me-1 text-success"></i>{{ log.user.username }}</span>
+                    </td>
+                    <td class="pe-3">{{ log.action }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center py-5 text-muted">
+                        <i class="fas fa-shield-alt fa-3x mb-3 opacity-25"></i>
+                        <p class="mb-0 fw-bold">No security events found.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PAGINATION -->
+    {% if page_obj.has_other_pages %}
+    <div class="d-flex justify-content-center mt-4">
+        <nav aria-label="Logs pagination">
+            <ul class="pagination mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -26,7 +26,6 @@ urlpatterns = [
     path('likes/', views.liked_items, name='liked_items'),
     path('likes/toggle/<int:product_id>/', views.toggle_like, name='toggle_like'),
 
-
     path('product/<int:prod_id>/', views.product_detail, name='product_detail'),
     path('logout/customer/', views.logout_view, name='logout_view'),
 
@@ -36,16 +35,12 @@ urlpatterns = [
     path('submit-review/', views.submit_review, name='submit_review'),
     path('review/edit/<int:review_id>/', views.edit_review, name='edit_review'),
     path('review/delete/<int:review_id>/', views.delete_review, name='delete_review'),
-   
-
-
 
     # --- Authentication ---
     path('accounts/login/', views.UserLoginView.as_view(), name='login'),
     path('accounts/', include('django.contrib.auth.urls')),
     path('signup/', views.signup, name='signup'),
 
-    
     # Forgot Password Mockup Flow
     path('forgot-password/', views.forgot_password_request, name='forgot_password_request'),
     path('forgot-password/verify/', views.forgot_password_verify, name='forgot_password_verify'),
@@ -57,7 +52,6 @@ urlpatterns = [
     path('management/analytics/', views.admin_analytics, name='admin_analytics'),
     path('bk-staff-entry-7721/login/', views.HiddenAdminLoginView.as_view(), name='admin_login'),
     path('bk-staff-entry-7721/logout/', views.admin_logout, name='admin_logout'),
-    
 
     path('ai-chat/', views.bicolikha_ai_chat, name='ai_chat'),
     
@@ -73,6 +67,7 @@ urlpatterns = [
     path('management/messages/', views.admin_messages, name='admin_messages'),
     path('management/notify-artist/<int:order_id>/<int:artist_id>/', views.notify_artist, name='notify_artist'),
     path('management/reports/', views.admin_reports, name='admin_reports'),
+    path('management/security-logs/', views.admin_security_logs, name='admin_security_logs'),
 ]
 
 # This is where your error was happening. 
