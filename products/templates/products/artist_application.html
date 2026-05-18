@@ -399,7 +399,7 @@
                     <input type="email" name="applicant_email" id="applicantEmail" class="apply-input"
                         value="{{ submitted.applicant_email|default:initial_email }}" required
                         oninput="clearFieldError('applicantEmail', 'emailError')">
-                    <div class="field-error-msg" id="emailError">Email must use <strong>@example.com</strong> (e.g. yourname@example.com)</div>
+                    <div class="field-error-msg" id="emailError">Email must use <strong>@example.com</strong> or <strong>@gmail.com</strong> (e.g. yourname@gmail.com)</div>
                 </div>
                 <div>
                     <label class="apply-label">Phone Number</label>
@@ -724,11 +724,11 @@
             }
         }
 
-        // Email: must end with @example.com
+        // Email: must end with @example.com or @gmail.com
         const email = document.getElementById('applicantEmail');
         if (email) {
             const emailVal = email.value.trim().toLowerCase();
-            if (!emailVal.endsWith('@example.com')) {
+            if (!emailVal.endsWith('@example.com') && !emailVal.endsWith('@gmail.com')) {
                 showFieldError('applicantEmail', 'emailError');
                 valid = false;
             } else {
