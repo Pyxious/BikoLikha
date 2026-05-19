@@ -2,6 +2,128 @@
 
 {% block management_content %}
 <style>
+    /* Filter pills, checkboxes, and bulk actions styling */
+    .filter-pill {
+        border: 1.5px solid #e2d6d0;
+        background: #fffcfb;
+        color: #5d3a2d;
+        padding: 8px 20px;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        transition: all 0.25s ease;
+        box-shadow: 0 2px 5px rgba(93, 58, 45, 0.04);
+        display: inline-block;
+    }
+    .filter-pill:hover {
+        background: #f4eae6;
+        border-color: #8d5e4a;
+        color: #3d2319;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(93, 58, 45, 0.08);
+    }
+    .filter-pill.active {
+        background: #8d5e4a !important;
+        border-color: #8d5e4a !important;
+        color: #fff !important;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(141, 94, 74, 0.25);
+    }
+    .order-checkbox {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 19px;
+        height: 19px;
+        border: 2.2px solid #8d5e4a !important;
+        border-radius: 4px;
+        outline: none;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        position: relative;
+        display: inline-block;
+        vertical-align: middle;
+        background-color: #fff;
+    }
+    .order-checkbox:hover {
+        background-color: #fcf8f6;
+        border-color: #5d3a2d !important;
+    }
+    .order-checkbox:checked {
+        background-color: #8d5e4a !important;
+        border-color: #8d5e4a !important;
+    }
+    .order-checkbox:checked::after {
+        content: '✓';
+        color: #fff;
+        font-size: 13px;
+        font-weight: 900;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    .order-checkbox:focus {
+        box-shadow: 0 0 0 3px rgba(141, 94, 74, 0.25);
+    }
+    #bulkActionsBar {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(120px);
+        z-index: 1050;
+        width: 90%;
+        max-width: 700px;
+        background: #5d3a2d; /* warm brand dark brown */
+        color: #fff;
+        border-radius: 50px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        padding: 14px 28px !important;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        opacity: 0;
+        pointer-events: none;
+        border: none !important;
+    }
+    #bulkActionsBar.show-bar {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+    }
+    .bulk-btn-cancel {
+        background: rgba(255, 76, 76, 0.15) !important;
+        border: 1.5px solid #ff4c4c !important;
+        color: #ff8080 !important;
+        border-radius: 30px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        padding: 8px 20px;
+        transition: all 0.2s ease;
+    }
+    .bulk-btn-cancel:hover {
+        background: #ff4c4c !important;
+        color: #fff !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 76, 76, 0.3);
+    }
+    .bulk-btn-action {
+        background: #fff !important;
+        border: none !important;
+        color: #5d3a2d !important;
+        border-radius: 30px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        padding: 8px 20px;
+        transition: all 0.2s ease;
+    }
+    .bulk-btn-action:hover {
+        background: #f4eae6 !important;
+        color: #3d2319 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+    }
+
     /* Table Styling to match Enterprise Design */
     .orders-card {
         background: white;
@@ -77,12 +199,6 @@
         background: #fff9e6;
         color: #b38f00;
         border-color: #fcebb6;
-    }
-
-    .st-prepared {
-        background: #e8f2ff;
-        color: #2e6da4;
-        border-color: #c8dcf2;
     }
 
     .st-shipped {
@@ -177,35 +293,116 @@
 
     .scb-topay     { background: #e5f3f3; color: #5a9696; border: 1.5px solid #c9e3e3; }
     .scb-processing{ background: #fff9e6; color: #b38f00; border: 1.5px solid #fcebb6; }
-    .scb-prepared  { background: #e8f2ff; color: #2e6da4; border: 1.5px solid #c8dcf2; }
     .scb-shipped   { background: #f3e5ff; color: #9c27b0; border: 1.5px solid #ebccff; }
     .scb-delivered { background: #eff7e9; color: #6a9d4a; border: 1.5px solid #d4e8c4; }
     .scb-cancelled { background: #fdf0f0; color: #d35e5e; border: 1.5px solid #f9d7d7; }
+
+    /* Alert custom borders */
+    .border-success-left {
+        border-left: 5px solid #5f9e40 !important;
+    }
+    .border-danger-left {
+        border-left: 5px solid #d35e5e !important;
+    }
+    .border-info-left {
+        border-left: 5px solid #8d5e4a !important;
+    }
 </style>
 
-<div class="mb-4 d-flex justify-content-between align-items-center">
+<div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
     <div>
         <h5 class="fw-bold mb-1" style="color:#5d3a2d;">Orders</h5>
         <div class="text-muted small">Click any order row to view and update details.</div>
     </div>
-    <form method="GET" class="orders-toolbar">
-        <label for="orderSort" class="small fw-bold text-muted mb-0">Sort by</label>
-        <select id="orderSort" name="sort" class="form-select orders-sort" onchange="this.form.submit()">
-            <option value="date_desc" {% if current_sort == 'date_desc' %}selected{% endif %}>Date, newest first</option>
-            <option value="date_asc" {% if current_sort == 'date_asc' %}selected{% endif %}>Date, oldest first</option>
-            <option value="artist_asc" {% if current_sort == 'artist_asc' %}selected{% endif %}>Artist, A-Z</option>
-            <option value="artist_desc" {% if current_sort == 'artist_desc' %}selected{% endif %}>Artist, Z-A</option>
-            <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Price, high to low
-            </option>
-            <option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>Price, low to high</option>
-        </select>
-    </form>
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+        <div class="d-flex gap-2">
+            <a href="?status=All{% if current_sort %}&sort={{ current_sort }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'All' %}active{% endif %}">
+                Show All ({{ all_count }})
+            </a>
+            <a href="?status=Processing{% if current_sort %}&sort={{ current_sort }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'Processing' %}active{% endif %}">
+                Processing ({{ processing_count }})
+            </a>
+            <a href="?status=Shipped{% if current_sort %}&sort={{ current_sort }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'Shipped' %}active{% endif %}">
+                Shipped ({{ shipped_count }})
+            </a>
+            <a href="?status=Delivered{% if current_sort %}&sort={{ current_sort }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'Delivered' %}active{% endif %}">
+                Delivered ({{ delivered_count }})
+            </a>
+            <a href="?status=Cancelled{% if current_sort %}&sort={{ current_sort }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'Cancelled' %}active{% endif %}">
+                Cancelled ({{ cancelled_count }})
+            </a>
+        </div>
+        
+        <form method="GET" class="orders-toolbar mb-0">
+            {% if current_status %}
+                <input type="hidden" name="status" value="{{ current_status }}">
+            {% endif %}
+            <label for="orderSort" class="small fw-bold text-muted mb-0 me-2">Sort by</label>
+            <select id="orderSort" name="sort" class="form-select orders-sort d-inline-block w-auto" onchange="this.form.submit()">
+                <option value="day_desc" {% if current_sort == 'day_desc' %}selected{% endif %}>Grouped by Day</option>
+                <option value="date_desc" {% if current_sort == 'date_desc' %}selected{% endif %}>Date, newest first</option>
+                <option value="date_asc" {% if current_sort == 'date_asc' %}selected{% endif %}>Date, oldest first</option>
+                <option value="artist_asc" {% if current_sort == 'artist_asc' %}selected{% endif %}>Artist, A-Z</option>
+                <option value="artist_desc" {% if current_sort == 'artist_desc' %}selected{% endif %}>Artist, Z-A</option>
+                <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Price, high to low</option>
+                <option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>Price, low to high</option>
+            </select>
+        </form>
+    </div>
+</div>
+
+{% if messages %}
+<div class="row mb-3">
+    <div class="col-12">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show border-0 shadow-sm px-4 py-3 {% if message.tags == 'success' %}border-success-left{% elif message.tags == 'error' or message.tags == 'danger' %}border-danger-left{% else %}border-info-left{% endif %}" role="alert" style="border-radius: 15px; font-weight: 600; color: #5d3a2d; background-color: #fcf8f6;">
+            {% if message.tags == 'success' %}
+            <i class="fas fa-check-circle me-2" style="color: #5f9e40;"></i>
+            {% elif message.tags == 'error' or message.tags == 'danger' %}
+            <i class="fas fa-exclamation-circle me-2" style="color: #d35e5e;"></i>
+            {% else %}
+            <i class="fas fa-info-circle me-2" style="color: #8d5e4a;"></i>
+            {% endif %}
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="top: 50%; transform: translateY(-50%);"></button>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Bulk Actions Bar -->
+<div id="bulkActionsBar">
+    <div class="d-flex align-items-center gap-2">
+        <i class="fas fa-shopping-bag me-1" style="color: #ffd8cc;"></i>
+        <span class="fw-bold" style="color: #fff; font-size: 0.95rem;">
+            Selected: <span id="selectedCount" class="badge bg-white text-dark rounded-pill px-2 ms-1">0</span> orders
+        </span>
+    </div>
+    <div class="d-flex gap-2">
+        {% if current_status == 'Processing' %}
+            <button type="button" class="btn btn-sm bulk-btn-cancel" onclick="submitBulkAction('cancel')"><i class="fas fa-times-circle me-1"></i>Cancel Selected</button>
+            <button type="button" class="btn btn-sm bulk-btn-action" onclick="submitBulkAction('ship')"><i class="fas fa-shipping-fast me-1"></i>Mark as Shipped</button>
+        {% endif %}
+        {% if current_status == 'Shipped' %}
+            <button type="button" class="btn btn-sm bulk-btn-cancel" onclick="submitBulkAction('cancel')"><i class="fas fa-times-circle me-1"></i>Cancel Selected</button>
+            <button type="button" class="btn btn-sm bulk-btn-action" onclick="submitBulkAction('deliver')"><i class="fas fa-check-circle me-1"></i>Mark as Delivered</button>
+        {% endif %}
+        {% if current_status == 'All' %}
+            <button type="button" class="btn btn-sm bulk-btn-cancel" onclick="submitBulkAction('cancel')"><i class="fas fa-times-circle me-1"></i>Cancel Selected</button>
+            <button type="button" class="btn btn-sm bulk-btn-action px-2" onclick="submitBulkAction('ship')"><i class="fas fa-shipping-fast me-1"></i>Ship Selected</button>
+            <button type="button" class="btn btn-sm bulk-btn-action px-2" onclick="submitBulkAction('deliver')"><i class="fas fa-check-circle me-1"></i>Deliver Selected</button>
+        {% endif %}
+    </div>
 </div>
 
 <div class="orders-card shadow-sm mb-5">
     <table class="table table-hover mb-0">
         <thead>
             <tr>
+                {% if current_status != 'Delivered' and current_status != 'Cancelled' %}
+                <th style="width: 40px; text-align: center;"><input type="checkbox" id="selectAllOrders" class="order-checkbox" onclick="toggleSelectAll(this)"></th>
+                {% endif %}
                 <th>Order #</th>
                 <th>Customer</th>
                 <th>Item</th>
@@ -214,12 +411,41 @@
                 <th>Status</th>
                 <th>Payment</th>
                 <th>Date</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
             {% for order in orders %}
-            <tr class="order-row" data-bs-toggle="modal" data-bs-target="#orderModal{{ order.order_id }}" tabindex="0"
-                aria-label="Open order #BK-{{ order.order_id }}">
+            {% if current_sort == 'day_desc' %}
+                {% ifchanged order.created_at|date:"Y-m-d" %}
+                {% with order_date=order.created_at|date:"Y-m-d" %}
+                <tr class="table-light day-group-header" style="background-color: #fcf8f6 !important; border-bottom: 2px solid #e2d6d0;">
+                    <td colspan="{% if current_status != 'Delivered' and current_status != 'Cancelled' %}11{% else %}10{% endif %}" class="py-2.5 px-3">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-2">
+                                {% if current_status != 'Delivered' and current_status != 'Cancelled' %}
+                                <input type="checkbox" class="order-checkbox day-master-checkbox" data-day="{{ order_date }}" onclick="toggleDayOrders('{{ order_date }}', this, event)">
+                                {% endif %}
+                                <span class="fw-bold text-dark" style="font-size: 0.9rem; color: #5d3a2d !important;">
+                                    <i class="far fa-calendar-alt me-1 text-muted"></i> {{ order.created_at|date:"F d, Y" }}
+                                </span>
+                            </div>
+                            
+                        </div>
+                    </td>
+                </tr>
+                {% endwith %}
+                {% endifchanged %}
+            {% endif %}
+            <tr class="order-row" onclick="toggleRowCheckbox(this, event);" tabindex="0"
+                aria-label="Toggle select order #BK-{{ order.order_id }}">
+                {% if current_status != 'Delivered' and current_status != 'Cancelled' %}
+                <td onclick="event.stopPropagation();" style="text-align: center;">
+                    {% if order.status != 'Delivered' and order.status != 'Cancelled' %}
+                    <input type="checkbox" name="selected_orders" value="{{ order.order_id }}" class="order-checkbox" data-day="{{ order.created_at|date:"Y-m-d" }}" onclick="event.stopPropagation(); updateBulkPanel();">
+                    {% endif %}
+                </td>
+                {% endif %}
                 <!-- ORDER # & ID -->
                 <td>
                     <span class="main-text" style="color: #8d5e4a;">#BK-{{ order.order_id }}</span>
@@ -263,7 +489,6 @@
                         {% if order.status == 'Delivered' %}st-delivered
                         {% elif order.status == 'Cancelled' %}st-cancelled
                         {% elif order.status == 'Shipped' %}st-shipped
-                        {% elif order.status == 'Prepared' %}st-prepared
                         {% elif order.status == 'Processing' %}st-processing
                         {% else %}st-pending{% endif %}">
                         {{ order.status }}
@@ -272,110 +497,108 @@
 
                 <!-- PAYMENT STATUS -->
                 <td>
+                    {% if order.status == 'Cancelled' %}
+                    <span class="text-muted fw-bold" style="font-size: 0.85rem; letter-spacing: 1px;">---</span>
+                    {% else %}
                     <span
                         class="{% if order.payment.status == 'Paid' %}pay-paid{% elif order.payment.status == 'Pending' %}pay-pending{% else %}pay-unpaid{% endif %}">
                         {{ order.payment.status }}
                     </span>
+                    {% endif %}
                 </td>
 
                 <!-- DATE -->
                 <td class="text-muted" style="font-size: 0.8rem;">{{ order.created_at|date:"Y-m-d h:i A" }}</td>
+
+                <!-- ACTIONS -->
+                <td onclick="event.stopPropagation();">
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" style="border: 1.5px solid #8d5e4a; color: #8d5e4a; background: transparent;" data-bs-toggle="modal" data-bs-target="#orderModal{{ order.order_id }}">
+                        Details
+                    </button>
+                </td>
             </tr>
 
             <!-- MODAL (INTEGRATED WITH YOUR PREVIOUS DESIGN) -->
             <div class="modal fade" id="orderModal{{ order.order_id }}" tabindex="-1">
                 <div class="modal-dialog modal-lg modal-dialog-centered">
                     <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
-                        <form method="POST">
-                            {% csrf_token %}
-                            <input type="hidden" name="order_id" value="{{ order.order_id }}">
+                        <div class="modal-header border-0 pb-0">
+                            <h5 class="fw-bold mb-0">Order Details #BK-{{ order.order_id }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
 
-                            <div class="modal-header border-0 pb-0">
-                                <h5 class="fw-bold mb-0">Order Details #BK-{{ order.order_id }}</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                            </div>
-
-                            <div class="modal-body p-4">
-                                <div class="row">
-                                    <div class="col-md-5 border-end pe-4">
-                                        <h6 class="modal-section-title">CUSTOMER INFORMATION</h6>
-                                        <p class="mb-1 small"><strong>Name:</strong> {{ order.user.get_full_name|default:order.user.username }}</p>
-                                        <p class="mb-1 small"><strong>Email:</strong> {{ order.user.email }}</p>
-                                        <p class="mb-3 small"><strong>User ID:</strong> {{ order.user.id }}</p>
-                                        <div class="d-flex align-items-start mb-2">
-                                            <i class="fas fa-map-marker-alt mt-1 me-2 text-secondary"></i>
-                                            <span class="small">
-                                                {% if order.customer_address %}
-                                                {{ order.customer_address.street }}, {{ order.customer_address.brgy }}<br>
-                                                {{ order.customer_address.municipality }} {{ order.customer_address.zipcode }}
-                                                {% else %}
-                                                No delivery address found
-                                                {% endif %}
-                                            </span>
-                                        </div>
-                                        <p class="mb-4 small"><strong>Contact:</strong> {% if order.customer_address and order.customer_address.phone_num %}{{ order.customer_address.phone_num }}{% else %}{{ order.user.phone_number|default:"No phone number" }}{% endif %}
-                                        </p>
-
-
+                        <div class="modal-body p-4">
+                            <div class="row">
+                                <div class="col-md-5 border-end pe-4">
+                                    <h6 class="modal-section-title">CUSTOMER INFORMATION</h6>
+                                    <p class="mb-1 small"><strong>Name:</strong> {{ order.user.get_full_name|default:order.user.username }}</p>
+                                    <p class="mb-1 small"><strong>Email:</strong> {{ order.user.email }}</p>
+                                    <p class="mb-3 small"><strong>User ID:</strong> {{ order.user.id }}</p>
+                                    <div class="d-flex align-items-start mb-2">
+                                        <i class="fas fa-map-marker-alt mt-1 me-2 text-secondary"></i>
+                                        <span class="small">
+                                            {% if order.customer_address %}
+                                            {{ order.customer_address.street }}, {{ order.customer_address.brgy }}<br>
+                                            {{ order.customer_address.municipality }} {{ order.customer_address.zipcode }}
+                                            {% else %}
+                                            No delivery address found
+                                            {% endif %}
+                                        </span>
                                     </div>
+                                    <p class="mb-4 small"><strong>Contact:</strong> {% if order.customer_address and order.customer_address.phone_num %}{{ order.customer_address.phone_num }}{% else %}{{ order.user.phone_number|default:"No phone number" }}{% endif %}
+                                    </p>
+                                </div>
 
-                                    <div class="col-md-7 ps-4">
-                                        <h6 class="modal-section-title">ORDERED ITEMS</h6>
-                                        <div style="max-height: 280px; overflow-y: auto; padding-right: 5px;">
-                                            {% for artist_group in order.artists_grouped %}
-                                            <div class="mb-3 border rounded-3 p-2 bg-light-subtle shadow-sm">
-                                                <!-- Artist Header and Dropdown -->
-                                                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary-subtle">
-                                                    <span class="fw-bold d-flex align-items-center gap-2" style="color: #8d5e4a; font-size: 0.75rem; letter-spacing: 0.5px;">
-                                                        <span><i class="fas fa-store me-1"></i> {{ artist_group.artist_name|upper }}</span>
-                                                        <a href="{% url 'notify_artist' order.order_id artist_group.artist_id %}" class="btn btn-sm rounded-pill px-2 py-0 shadow-sm" style="font-size: 0.6rem; border: 1px solid #8d5e4a; color: #8d5e4a; line-height: 1.5;">Notify</a>
-                                                    </span>
-                                                    <!-- Cycling Status Button -->
-                                                    <input type="hidden"
-                                                        name="artist_status_{{ artist_group.artist_id }}"
-                                                        id="statusVal_{{ order.order_id }}_{{ artist_group.artist_id }}"
-                                                        value="{{ artist_group.status }}">
-                                                    <button type="button"
-                                                        id="statusBtn_{{ order.order_id }}_{{ artist_group.artist_id }}"
-                                                        class="status-cycle-btn"
-                                                        onclick="cycleStatus('{{ order.order_id }}', '{{ artist_group.artist_id }}')"
-                                                        data-current="{{ artist_group.status }}">
-                                                        {{ artist_group.status }}
-                                                    </button>
+                                <div class="col-md-7 ps-4">
+                                    <h6 class="modal-section-title">ORDERED ITEMS</h6>
+                                    <div style="max-height: 280px; overflow-y: auto; padding-right: 5px;">
+                                        {% for artist_group in order.artists_grouped %}
+                                        <div class="mb-3 border rounded-3 p-2 bg-light-subtle shadow-sm">
+                                            <!-- Artist Header and Status -->
+                                            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary-subtle">
+                                                <span class="fw-bold d-flex align-items-center gap-2" style="color: #8d5e4a; font-size: 0.75rem; letter-spacing: 0.5px;">
+                                                    <span><i class="fas fa-store me-1"></i> {{ artist_group.artist_name|upper }}</span>
+                                                </span>
+                                                <!-- Status Badge -->
+                                                <span class="badge-pill 
+                                                    {% if artist_group.status == 'Delivered' %}st-delivered
+                                                    {% elif artist_group.status == 'Cancelled' %}st-cancelled
+                                                    {% elif artist_group.status == 'Shipped' %}st-shipped
+                                                    {% elif artist_group.status == 'Processing' %}st-processing
+                                                    {% else %}st-pending{% endif %}">
+                                                    {{ artist_group.status }}
+                                                </span>
+                                            </div>
+                                            
+                                            <!-- Items for this artist -->
+                                            {% for item in artist_group.items %}
+                                            <div class="d-flex align-items-center mb-2">
+                                                {% if item.product.image %}
+                                                <img src="{{ item.product.image.url }}" class="me-2 border shadow-sm" style="width:36px; height:36px; object-fit:cover; border-radius:6px;">
+                                                {% endif %}
+                                                <div class="flex-grow-1 overflow-hidden">
+                                                    <div class="fw-bold small text-truncate" style="font-size: 0.75rem;">{{ item.product.title }}</div>
+                                                    <div class="text-muted" style="font-size: 0.65rem;">₱{{ item.price }} x {{ item.quantity }}</div>
                                                 </div>
-                                                
-                                                <!-- Items for this artist -->
-                                                {% for item in artist_group.items %}
-                                                <div class="d-flex align-items-center mb-2">
-                                                    {% if item.product.image %}
-                                                    <img src="{{ item.product.image.url }}" class="me-2 border shadow-sm" style="width:36px; height:36px; object-fit:cover; border-radius:6px;">
-                                                    {% endif %}
-                                                    <div class="flex-grow-1 overflow-hidden">
-                                                        <div class="fw-bold small text-truncate" style="font-size: 0.75rem;">{{ item.product.title }}</div>
-                                                        <div class="text-muted" style="font-size: 0.65rem;">₱{{ item.price }} x {{ item.quantity }}</div>
-                                                    </div>
-                                                    <div class="ms-2 fw-bold text-dark" style="font-size: 0.75rem;">₱{{ item.subtotal }}</div>
-                                                </div>
-                                                {% endfor %}
+                                                <div class="ms-2 fw-bold text-dark" style="font-size: 0.75rem;">₱{{ item.subtotal }}</div>
                                             </div>
                                             {% endfor %}
                                         </div>
-                                        <hr class="my-3">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <span class="fw-bold text-muted small">GRAND TOTAL</span>
-                                            <span class="fs-4 fw-bold" style="color: #8d5e4a;">₱{{ order.total_amount }}</span>
-                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    <hr class="my-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold text-muted small">GRAND TOTAL</span>
+                                        <span class="fs-4 fw-bold" style="color: #8d5e4a;">₱{{ order.total_amount }}</span>
                                     </div>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="modal-footer border-0 p-4 pt-0">
-                                <button type="button" class="btn btn-light rounded-pill px-4 border"
-                                    data-bs-dismiss="modal">Close</button>
-                                <button type="submit" name="update_status"
-                                    class="btn btn-update-order px-5 rounded-pill shadow-sm">Update Status</button>
-                            </div>
-                        </form>
+                        <div class="modal-footer border-0 p-4 pt-0">
+                            <button type="button" class="btn btn-light rounded-pill px-4 border"
+                                data-bs-dismiss="modal">Close</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -384,13 +607,78 @@
     </table>
 </div>
 
+<!-- Hidden Form for Bulk Actions -->
+<form id="hiddenBulkForm" method="POST" action="{% url 'admin_orders' %}{% if current_status %}?status={{ current_status }}{% endif %}" style="display: none;">
+    {% csrf_token %}
+    <input type="hidden" name="bulk_action" id="hiddenBulkAction">
+    <div id="hiddenBulkOrdersContainer"></div>
+</form>
+
+<!-- Cancel Orders Confirmation Modal -->
+<div class="modal fade" id="cancelOrdersModal" tabindex="-1" aria-labelledby="cancelOrdersModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+            <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0" id="cancelOrdersModalLabel" style="color: #d35e5e;"><i class="fas fa-exclamation-triangle me-2"></i>Cancel Orders</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-3">You are about to cancel <strong id="cancelModalCount">0</strong> selected orders. This action is irreversible.</p>
+                <p class="mb-0 text-muted small">All reserved product stock for these orders will be automatically returned to the artists' inventory, and notification alerts will be sent to them.</p>
+            </div>
+            <div class="modal-footer border-0 p-4 pt-0">
+                <button type="button" class="btn btn-light rounded-pill px-4 border" data-bs-dismiss="modal">Go Back</button>
+                <button type="button" class="btn btn-danger rounded-pill px-4 fw-bold" style="background-color: #d35e5e; border-color: #d35e5e;" onclick="executeBulkCancel()">Yes, Cancel Orders</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ship Orders Confirmation Modal -->
+<div class="modal fade" id="shipOrdersModal" tabindex="-1" aria-labelledby="shipOrdersModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+            <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0" id="shipOrdersModalLabel" style="color: #8d5e4a;"><i class="fas fa-shipping-fast me-2"></i>Ship Selected Orders</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-3">You are about to mark <strong id="shipModalCount">0</strong> selected orders as <strong>Shipped</strong>.</p>
+
+            </div>
+            <div class="modal-footer border-0 p-4 pt-0">
+                <button type="button" class="btn btn-light rounded-pill px-4 border" data-bs-dismiss="modal">Go Back</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" style="background-color: #8d5e4a; border-color: #8d5e4a;" onclick="executeBulkActionConfirm('ship')">Yes, Mark as Shipped</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Deliver Orders Confirmation Modal -->
+<div class="modal fade" id="deliverOrdersModal" tabindex="-1" aria-labelledby="deliverOrdersModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+            <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0" id="deliverOrdersModalLabel" style="color: #5f9e40;"><i class="fas fa-check-circle me-2"></i>Deliver Selected Orders</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-3">You are about to mark <strong id="deliverModalCount">0</strong> selected orders as <strong>Delivered</strong>.</p>
+            </div>
+            <div class="modal-footer border-0 p-4 pt-0">
+                <button type="button" class="btn btn-light rounded-pill px-4 border" data-bs-dismiss="modal">Go Back</button>
+                <button type="button" class="btn btn-success rounded-pill px-4 fw-bold" style="background-color: #5f9e40; border-color: #5f9e40;" onclick="executeBulkActionConfirm('deliver')">Yes, Mark as Delivered</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 (function () {
-    const STATUS_ORDER = ['Processing', 'Prepared', 'Shipped', 'Delivered', 'Cancelled'];
+    const STATUS_ORDER = ['Processing', 'Shipped', 'Delivered', 'Cancelled'];
     const STATUS_CLASS = {
         'To Pay':     'scb-topay',
         'Processing': 'scb-processing',
-        'Prepared':   'scb-prepared',
         'Shipped':    'scb-shipped',
         'Delivered':  'scb-delivered',
         'Cancelled':  'scb-cancelled',
@@ -415,6 +703,169 @@
 
         inp.value = next;
         applyStatusStyle(btn, next);
+    };
+
+    window.toggleSelectAll = function (masterCheckbox) {
+        const checkboxes = document.querySelectorAll('.order-checkbox');
+        checkboxes.forEach(cb => {
+            if (cb !== masterCheckbox) {
+                cb.checked = masterCheckbox.checked;
+            }
+        });
+        updateBulkPanel();
+    };
+
+    window.toggleDayOrders = function (dateStr, dayMasterCheckbox, event) {
+        event.stopPropagation();
+        const checkboxes = document.querySelectorAll(`.order-checkbox[data-day="${dateStr}"]`);
+        checkboxes.forEach(cb => {
+            if (cb !== dayMasterCheckbox) {
+                cb.checked = dayMasterCheckbox.checked;
+            }
+        });
+        updateBulkPanel();
+    };
+
+    window.toggleRowCheckbox = function (row, event) {
+        if (event.target.tagName === 'INPUT' || 
+            event.target.tagName === 'BUTTON' || 
+            event.target.tagName === 'A' || 
+            event.target.closest('button') || 
+            event.target.closest('a')) {
+            return;
+        }
+        const checkbox = row.querySelector('.order-checkbox');
+        if (checkbox) {
+            checkbox.checked = !checkbox.checked;
+            updateBulkPanel();
+        }
+    };
+
+    window.updateBulkPanel = function () {
+        const selectAllCheckbox = document.getElementById('selectAllOrders');
+        const checkedOrderBoxes = document.querySelectorAll('tbody .order-checkbox:checked');
+        const totalOrderCheckboxes = document.querySelectorAll('tbody .order-checkbox');
+        const bulkBar = document.getElementById('bulkActionsBar');
+        const countSpan = document.getElementById('selectedCount');
+
+        if (selectAllCheckbox && totalOrderCheckboxes.length > 0) {
+            selectAllCheckbox.checked = (checkedOrderBoxes.length === totalOrderCheckboxes.length);
+        }
+
+        if (checkedOrderBoxes.length > 0 && bulkBar) {
+            bulkBar.classList.add('show-bar');
+            if (countSpan) {
+                countSpan.textContent = checkedOrderBoxes.length;
+            }
+        } else if (bulkBar) {
+            bulkBar.classList.remove('show-bar');
+        }
+    };
+
+    window.submitBulkAction = function (actionName) {
+        const checkedBoxes = document.querySelectorAll('tbody .order-checkbox:checked');
+        if (checkedBoxes.length === 0) {
+            alert("Please select at least one order.");
+            return;
+        }
+
+        if (actionName === 'cancel') {
+            const modalEl = document.getElementById('cancelOrdersModal');
+            const countSpan = document.getElementById('cancelModalCount');
+            if (countSpan) {
+                countSpan.textContent = checkedBoxes.length;
+            }
+            if (modalEl) {
+                const cancelModal = new bootstrap.Modal(modalEl);
+                cancelModal.show();
+            }
+            return;
+        }
+
+        if (actionName === 'ship') {
+            const modalEl = document.getElementById('shipOrdersModal');
+            const countSpan = document.getElementById('shipModalCount');
+            if (countSpan) {
+                countSpan.textContent = checkedBoxes.length;
+            }
+            if (modalEl) {
+                const shipModal = new bootstrap.Modal(modalEl);
+                shipModal.show();
+            }
+            return;
+        }
+
+        if (actionName === 'deliver') {
+            const modalEl = document.getElementById('deliverOrdersModal');
+            const countSpan = document.getElementById('deliverModalCount');
+            if (countSpan) {
+                countSpan.textContent = checkedBoxes.length;
+            }
+            if (modalEl) {
+                const deliverModal = new bootstrap.Modal(modalEl);
+                deliverModal.show();
+            }
+            return;
+        }
+    };
+
+    window.executeBulkActionConfirm = function (actionName) {
+        const checkedBoxes = document.querySelectorAll('tbody .order-checkbox:checked');
+        const hiddenForm = document.getElementById('hiddenBulkForm');
+        const actionInput = document.getElementById('hiddenBulkAction');
+        const container = document.getElementById('hiddenBulkOrdersContainer');
+
+        if (!hiddenForm || !actionInput || !container) return;
+
+        container.innerHTML = '';
+        actionInput.value = actionName;
+
+        checkedBoxes.forEach(cb => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'selected_orders';
+            input.value = cb.value;
+            container.appendChild(input);
+        });
+
+        // Close the respective Bootstrap modal
+        const modalId = actionName === 'ship' ? 'shipOrdersModal' : 'deliverOrdersModal';
+        const modalEl = document.getElementById(modalId);
+        const modalInstance = bootstrap.Modal.getInstance(modalEl);
+        if (modalInstance) {
+            modalInstance.hide();
+        }
+
+        hiddenForm.submit();
+    };
+
+    window.executeBulkCancel = function () {
+        const checkedBoxes = document.querySelectorAll('tbody .order-checkbox:checked');
+        const hiddenForm = document.getElementById('hiddenBulkForm');
+        const actionInput = document.getElementById('hiddenBulkAction');
+        const container = document.getElementById('hiddenBulkOrdersContainer');
+
+        if (!hiddenForm || !actionInput || !container) return;
+
+        container.innerHTML = '';
+        actionInput.value = 'cancel';
+
+        checkedBoxes.forEach(cb => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'selected_orders';
+            input.value = cb.value;
+            container.appendChild(input);
+        });
+
+        // Programmatically close the Bootstrap modal
+        const modalEl = document.getElementById('cancelOrdersModal');
+        const modalInstance = bootstrap.Modal.getInstance(modalEl);
+        if (modalInstance) {
+            modalInstance.hide();
+        }
+
+        hiddenForm.submit();
     };
 
     document.addEventListener('DOMContentLoaded', function () {

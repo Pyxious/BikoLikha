@@ -239,10 +239,13 @@ def _create_or_update_address_from_post(request, user, instance=None):
     brgy = (request.POST.get('brgy') or '').strip()
     municipality = (request.POST.get('municipality') or '').strip()
     zipcode = (request.POST.get('zipcode') or '').strip()
-    phone = (request.POST.get('phone') or '').strip()
+    phone = re.sub(r'\D', '', request.POST.get('phone') or '')
 
     if not all([street, brgy, municipality, zipcode, phone]):
         raise ValueError("Please complete all address fields before saving.")
+
+    if len(phone) != 11:
+        raise ValueError("Phone number must be exactly 11 digits.")
 
     if instance is None:
         # Reuse any empty placeholder address to keep user profile picture intact
@@ -769,7 +772,9 @@ def artist_application(request):
                 duplicate_error = f"An application using the email \"{applicant_email}\" has already been submitted and is pending review."
 
         if not duplicate_error and applicant_phone:
-            if Artist.objects.filter(artist_phone_num=applicant_phone).exists():
+            if len(applicant_phone) != 11:
+                duplicate_error = "Phone number must be exactly 11 digits."
+            elif Artist.objects.filter(artist_phone_num=applicant_phone).exists():
                 duplicate_error = f"The phone number provided is already associated with a registered artist."
             elif ArtistApplication.objects.filter(applicant_phone=applicant_phone, application_status__in=active_statuses).exists():
                 duplicate_error = f"An application using this phone number has already been submitted and is pending review."
@@ -1412,96 +1417,154 @@ def admin_orders(request):
         'artist_desc': ['-artist_sort', '-created_at'],
         'price_desc': ['-total_amount', '-created_at'],
         'price_asc': ['total_amount', '-created_at'],
+        'day_desc': ['-created_at', '-order_id'],
     }
     if sort_by not in sort_map:
         sort_by = 'date_desc'
 
+    status_filter = request.GET.get('status', 'Processing')
+    if status_filter not in ['All', 'Processing', 'Shipped', 'Delivered', 'Cancelled']:
+        status_filter = 'Processing'
+
+    # Handle POST actions (Individual Status Updates & Bulk Actions)
+    if request.method == 'POST':
+        # 1. Handle Bulk Actions
+        if 'bulk_action' in request.POST:
+            action = request.POST.get('bulk_action') # 'ship', 'deliver', 'cancel'
+            order_ids = request.POST.getlist('selected_orders')
+            
+            if order_ids:
+                with transaction.atomic():
+                    for o_id in order_ids:
+                        order = get_object_or_404(Order, order_id=o_id)
+                        order_items = OrderDetail.objects.filter(order=order).select_related('product', 'product__artist')
+                        
+                        if action == 'ship':
+                            order.status = 'Shipped'
+                            if order.shipment:
+                                order.shipment.shipment_status = 'In Transit'
+                                order.shipment.shipment_date = timezone.now().date()
+                                order.shipment.save()
+                            
+                            artists_updated = set()
+                            for item in order_items:
+                                if item.product.artist:
+                                    artists_updated.add(item.product.artist)
+                            
+                            for artist in artists_updated:
+                                Notification.objects.create(
+                                    order=order,
+                                    artist=artist,
+                                    message_text=f"Admin updated your items in Order #BK-{order.order_id} to Shipped.",
+                                    sender_role='System',
+                                    status_update='Shipped',
+                                    is_read=False
+                                )
+                                _send_mock_artist_email(
+                                    artist,
+                                    f"Bicolikha Order #BK-{order.order_id}: Shipped",
+                                    f"Admin updated your items in Order #BK-{order.order_id} to Shipped."
+                                )
+                            order.save()
+                            _log_audit(request, f"Bulk updated order #BK-{order.order_id} to Shipped")
+                            
+                        elif action == 'deliver':
+                            order.status = 'Delivered'
+                            if order.shipment:
+                                order.shipment.shipment_status = 'Arrived'
+                                order.shipment.save()
+                            if order.payment:
+                                order.payment.status = 'Paid'
+                                order.payment.save()
+                            
+                            artists_updated = set()
+                            for item in order_items:
+                                if item.product.artist:
+                                    artists_updated.add(item.product.artist)
+                            
+                            for artist in artists_updated:
+                                Notification.objects.create(
+                                    order=order,
+                                    artist=artist,
+                                    message_text=f"Admin updated your items in Order #BK-{order.order_id} to Delivered.",
+                                    sender_role='System',
+                                    status_update='Delivered',
+                                    is_read=False
+                                )
+                                _send_mock_artist_email(
+                                    artist,
+                                    f"Bicolikha Order #BK-{order.order_id}: Delivered",
+                                    f"Admin updated your items in Order #BK-{order.order_id} to Delivered."
+                                )
+                            order.save()
+                            _log_audit(request, f"Bulk updated order #BK-{order.order_id} to Delivered")
+                            
+                        elif action == 'cancel':
+                            # Restore stock for each item if order wasn't already Cancelled
+                            if order.status != 'Cancelled':
+                                for item in order_items:
+                                    if item.product.stock_qty is not None:
+                                        item.product.stock_qty += item.quantity
+                                        item.product.save()
+
+                            order.status = 'Cancelled'
+                            if order.shipment:
+                                order.shipment.shipment_status = 'Cancelled'
+                                order.shipment.save()
+                            
+                            artists_updated = set()
+                            for item in order_items:
+                                if item.product.artist:
+                                    artists_updated.add(item.product.artist)
+                            
+                            for artist in artists_updated:
+                                Notification.objects.create(
+                                    order=order,
+                                    artist=artist,
+                                    message_text=f"Admin cancelled Order #BK-{order.order_id}.",
+                                    sender_role='System',
+                                    status_update='Cancelled',
+                                    is_read=False
+                                )
+                                _send_mock_artist_email(
+                                    artist,
+                                    f"Bicolikha Order #BK-{order.order_id}: Cancelled",
+                                    f"Admin cancelled Order #BK-{order.order_id} containing your products."
+                                )
+                            order.save()
+                            _log_audit(request, f"Bulk cancelled order #BK-{order.order_id}")
+                
+                messages.success(request, f"Successfully processed bulk action for {len(order_ids)} orders.")
+            return redirect(f"/management/orders/?status={status_filter}&sort={sort_by}")
+
+        # 2. Handle Individual Status Update (Existing POST logic)
+        elif 'update_status' in request.POST:
+            order = get_object_or_404(Order, order_id=request.POST.get('order_id'))
+            order_items = OrderDetail.objects.filter(order=order).select_related('product', 'product__artist')
+            
+            # Redundant/unused individual update logic, safely cleaned
+            order = get_object_or_404(Order, order_id=request.POST.get('order_id'))
+            return redirect(f"/management/orders/?status={status_filter}&sort={sort_by}")
+
+    # Dynamic status counts for filters
+    all_count = Order.objects.count()
+    processing_count = Order.objects.filter(status='Processing').count()
+    shipped_count = Order.objects.filter(status='Shipped').count()
+    delivered_count = Order.objects.filter(status='Delivered').count()
+    cancelled_count = Order.objects.filter(status='Cancelled').count()
+
+    # Query setup and filtering
+    orders_query = Order.objects.all()
+    if status_filter != 'All':
+        orders_query = orders_query.filter(status=status_filter)
+
     orders = (
-        Order.objects
+        orders_query
         .select_related('user', 'payment', 'shipment', 'shipment__address')
         .annotate(artist_sort=Min('orderdetail__product__artist__artist_name'))
         .order_by(*sort_map[sort_by])
     )
-    
-    if request.method == 'POST' and 'update_status' in request.POST:
-        order = get_object_or_404(Order, order_id=request.POST.get('order_id'))
-        
-        order_items = OrderDetail.objects.filter(order=order).select_related('product', 'product__artist')
-        
-        # Loop through items and update per-artist status
-        artist_statuses_updated = {} # keep track to send notifications
-        for item in order_items:
-            artist = item.product.artist
-            artist_id = str(artist.artist_id) if artist else '0'
-            
-            # The template will have select inputs named 'artist_status_<artist_id>'
-            artist_new_status = request.POST.get(f'artist_status_{artist_id}')
-            if artist_new_status and item.item_status != artist_new_status:
-                item.item_status = artist_new_status
-                item.save()
-                if artist:
-                    artist_statuses_updated[artist] = artist_new_status
-        
-        # Notify artists who had a status change
-        for artist, new_status in artist_statuses_updated.items():
-            message_text = f"Admin updated your items in Order #BK-{order.order_id} to {new_status}."
-            Notification.objects.create(
-                order=order,
-                artist=artist,
-                message_text=message_text,
-                sender_role='System',
-                status_update=new_status,
-                is_read=False
-            )
-            _send_mock_artist_email(
-                artist,
-                f"Bicolikha Order #BK-{order.order_id}: {new_status}",
-                message_text
-            )
 
-        # Calculate overall order status based on item statuses
-        item_statuses = [item.item_status for item in order_items]
-        
-        if all(s == 'Cancelled' for s in item_statuses):
-            new_order_status = 'Cancelled'
-        else:
-            # Check from lowest/earliest status to highest
-            active_statuses = [s for s in item_statuses if s != 'Cancelled']
-            if any(s == 'To Pay' for s in active_statuses):
-                new_order_status = 'To Pay'
-            elif any(s == 'Processing' for s in active_statuses):
-                new_order_status = 'Processing'
-            elif any(s == 'Prepared' for s in active_statuses):
-                new_order_status = 'Prepared'
-            elif any(s == 'Shipped' for s in active_statuses):
-                new_order_status = 'Shipped'
-            else:
-                new_order_status = 'Delivered'
-            
-        order.status = new_order_status
-
-        # --- SYNC TO SHIPMENT TABLE ---
-        if order.shipment:
-            if new_order_status == 'Prepared':
-                order.shipment.shipment_status = 'Prepared'
-            elif new_order_status == 'Shipped':
-                order.shipment.shipment_status = 'In Transit'
-                order.shipment.shipment_date = timezone.now().date()
-            elif new_order_status == 'Delivered':
-                order.shipment.shipment_status = 'Arrived'
-                order.shipment.save()
-                if order.payment:
-                    order.payment.status = 'Paid'
-                    order.payment.save()
-            elif new_order_status == 'Cancelled':
-                order.shipment.shipment_status = 'Cancelled'
-            order.shipment.save()
-
-        order.save()
-        _log_audit(request, f"Updated order #BK-{order.order_id} artist statuses, overall status: {new_order_status}")
-        return redirect('admin_orders')
-    
-    # Pre-fetch logic for display...
     for o in orders:
         o.items = OrderDetail.objects.filter(order=o).select_related('product', 'product__artist')
         o.customer_address = (
@@ -1510,7 +1573,6 @@ def admin_orders(request):
             Address.objects.filter(user=o.user).order_by('-address_id').first()
         )
         
-        # Group items by artist
         artists_data = {}
         for item in o.items:
             artist = item.product.artist
@@ -1520,7 +1582,7 @@ def admin_orders(request):
                     'artist_id': artist_id,
                     'artist': artist,
                     'artist_name': artist.artist_name if artist else 'Unassigned',
-                    'status': item.item_status, # We take the first item's status to initialize the dropdown
+                    'status': o.status,
                     'items': []
                 }
             artists_data[artist_id]['items'].append(item)
@@ -1532,6 +1594,12 @@ def admin_orders(request):
     return render(request, 'admin/admin_orders.html', {
         'orders': orders,
         'current_sort': sort_by,
+        'current_status': status_filter,
+        'all_count': all_count,
+        'processing_count': processing_count,
+        'shipped_count': shipped_count,
+        'delivered_count': delivered_count,
+        'cancelled_count': cancelled_count,
     })
 
 def _get_artist_biweekly_report(request):
@@ -1966,9 +2034,13 @@ def admin_manage_artists(request):
             artist.delete()
             _log_audit(request, f"Revoked artist privileges for {artist_label}")
         elif 'edit_artist' in request.POST:
+            phone = re.sub(r'\D', '', request.POST.get('artist_phone_num') or '')
+            if phone and len(phone) != 11:
+                messages.error(request, "Phone number must be exactly 11 digits.")
+                return redirect('manage_artists')
             artist.artist_name = (request.POST.get('artist_name') or '').strip()
             artist.artist_email = (request.POST.get('artist_email') or '').strip().lower()
-            artist.artist_phone_num = (request.POST.get('artist_phone_num') or '').strip()
+            artist.artist_phone_num = phone
             artist.artist_description = (request.POST.get('artist_description') or '').strip()
             artist.artist_municipality = (request.POST.get('artist_municipality') or '').strip()
             artist.artist_brgy = (request.POST.get('artist_brgy') or '').strip()
@@ -2277,8 +2349,8 @@ def _build_order_artist_groups(order, reviewed_products):
         status_notif = artist_status_map.get(artist_id)
         current_artist_status = status_notif.status_update if status_notif else None
 
-        # Use the actual item status for this artist group
-        display_status = items[0].item_status if items else 'Processing'
+        # Use the actual order status
+        display_status = order.status
 
         first_unrated_item = next(
             (item for item in items if item.product.prod_id not in reviewed_products),
@@ -2421,7 +2493,7 @@ def profile_view(request):
     # 3. FETCH PURCHASES DATA
     orders_query = Order.objects.filter(user=request.user)
     if status_tab == 'to_ship':
-        orders_query = orders_query.filter(status__in=['Processing', 'Prepared'])
+        orders_query = orders_query.filter(status__in=['Processing'])
     elif status_tab != 'all':
         orders_query = orders_query.filter(status=status_map.get(status_tab, 'Processing'))
     
@@ -2711,7 +2783,7 @@ def checkout_view(request):
         buy_now_data = None
 
     # 2. SHARED DATA (Totals & Addresses)
-    total_shipping = len(artist_groups) * 60.0
+    total_shipping = 60.0
     artist_group_count = len(artist_groups)
     items_subtotal = sum(g['sub'] for g in artist_groups.values())
     grand_total = items_subtotal + total_shipping
@@ -2798,7 +2870,7 @@ def place_order(request):
                 # 4. Calculate Final Totals
                 subtotal = sum(item['prod'].price * item['qty'] for item in order_items)
                 unique_artists = len(set(item['prod'].artist for item in order_items))
-                shipping_fee = unique_artists * 60.0
+                shipping_fee = 60.0
 
                 # 4b. Apply voucher if the user selected one
                 voucher_code_used = request.POST.get('voucher_code_used', '').strip()
@@ -2849,8 +2921,7 @@ def place_order(request):
                 for item in order_items:
                     OrderDetail.objects.create(
                         order=order, product=item['prod'], price=item['prod'].price,
-                        quantity=item['qty'], subtotal=item['prod'].price * item['qty'],
-                        item_status='Processing'
+                        quantity=item['qty'], subtotal=item['prod'].price * item['qty']
                     )
                     # Inventory Management
                     if item['prod'].stock_qty is not None:
@@ -2884,8 +2955,8 @@ def place_order(request):
 def cancel_order(request, order_id):
     order = get_object_or_404(Order, order_id=order_id, user=request.user)
     
-    if order.status in ['Prepared', 'Shipped', 'Delivered']:
-        messages.error(request, "Cancellation failed: admin has already prepared or shipped your order.")
+    if order.status in ['Shipped', 'Delivered']:
+        messages.error(request, "Cancellation failed: admin has already shipped or delivered your order.")
         return redirect('/profile/?tab=purchases')
 
     # Standard cancellation logic
