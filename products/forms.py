@@ -41,7 +41,12 @@ class AdminAuthenticationForm(AuthenticationForm):
 class BicolikhaSignupForm(forms.ModelForm):
     first_name = forms.CharField(max_length=30, required=True, widget=forms.TextInput(attrs={'class': 'bicol-input'}))
     last_name = forms.CharField(max_length=30, required=True, widget=forms.TextInput(attrs={'class': 'bicol-input'}))
-    phone_number = forms.CharField(max_length=15, required=True, widget=forms.TextInput(attrs={'class': 'bicol-input', 'placeholder': '09xxxxxxxxx'}))
+    phone_number = forms.CharField(max_length=11, required=True, widget=forms.TextInput(attrs={
+        'class': 'bicol-input',
+        'placeholder': '09xxxxxxxxx',
+        'maxlength': '11',
+        'oninput': "this.value = this.value.replace(/[^0-9]/g, '').substring(0, 11);"
+    }))
     password = forms.CharField(widget=forms.PasswordInput(attrs={'class': 'bicol-input'}))
     email = forms.EmailField(widget=forms.EmailInput(attrs={'class': 'bicol-input'}))
     agree_policy = forms.BooleanField(required=True)

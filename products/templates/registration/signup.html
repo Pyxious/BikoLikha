@@ -47,7 +47,7 @@
 
             <div class="col-12 text-start">
                 <label class="small fw-bold text-muted">Phone Number</label>
-                <input type="text" name="phone_number" class="bicol-input" required placeholder="09XXXXXXXXX" value="{{ form.phone_number.value|default:'' }}">
+                <input type="text" name="phone_number" class="bicol-input" required placeholder="09XXXXXXXXX" value="{{ form.phone_number.value|default:'' }}" maxlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '').substring(0, 11);">
             </div>
 
             <!-- Security -->

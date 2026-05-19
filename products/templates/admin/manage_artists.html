@@ -240,7 +240,7 @@
                                     <div class="col-md-6">
                                         <label class="field-label">Contact Number</label>
                                         <input type="text" name="artist_phone_num" value="{{ artist.artist_phone_num }}"
-                                            class="form-control">
+                                            class="form-control" maxlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '').substring(0, 11);">
                                     </div>
 
                                     <!-- Row 2 -->

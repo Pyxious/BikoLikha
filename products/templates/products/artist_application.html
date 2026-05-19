@@ -404,8 +404,8 @@
                 <div>
                     <label class="apply-label">Phone Number</label>
                     <input type="text" name="applicant_phone" id="applicantPhone" class="apply-input"
-                        value="{{ submitted.applicant_phone|default:initial_phone }}" required
-                        oninput="clearFieldError('applicantPhone', 'phoneError')">
+                        value="{{ submitted.applicant_phone|default:initial_phone }}" required maxlength="11"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '').substring(0, 11); clearFieldError('applicantPhone', 'phoneError')">
                     <div class="field-error-msg" id="phoneError">Phone number must be exactly 11 digits.</div>
                 </div>
                 <div>
@@ -444,18 +444,23 @@
             <div class="products-head mb-3">
                 <div>
                     <div class="apply-section-title mb-1">Product Submissions</div>
-                    <div class="small text-muted">Add products one at a time. Saved products appear in the list below
-                        before final submission.</div>
+            
                 </div>
                 <button type="button" class="apply-add-btn" onclick="openProductModalForNew()">
                     <i class="fas fa-plus"></i>Add Product
                 </button>
             </div>
 
+            <!-- Custom Premium Error Alert -->
+            <div class="alert alert-danger d-none align-items-center gap-2 border-0" id="productsSubmitError" style="background-color: #fdf2f2; color: #de2c2c; border-radius: 12px; font-size: 0.85rem; padding: 12px 18px; margin-bottom: 15px; font-weight: 600; box-shadow: 0 4px 10px rgba(222, 44, 44, 0.05);">
+                <i class="fas fa-exclamation-circle fa-lg me-2"></i>
+                <span>Please add at least one product before submitting your application.</span>
+            </div>
+
             <div class="products-empty" id="productsEmpty">
                 <i class="fas fa-box-open"></i>
                 <div class="products-empty-title">No products added yet</div>
-                <div>Add at least one product using the button above.</div>
+                <div>Add at least one product using the Add Product button above.</div>
             </div>
 
             <div class="products-stack" id="productsStack"></div>
@@ -693,6 +698,13 @@
     function updateProductsEmptyState() {
         const isEmpty = document.getElementById('productsStack').children.length === 0;
         document.getElementById('productsEmpty').classList.toggle('hidden', !isEmpty);
+
+        // Hide submit error banner if products are added
+        const errBanner = document.getElementById('productsSubmitError');
+        if (!isEmpty && errBanner) {
+            errBanner.classList.remove('d-flex');
+            errBanner.classList.add('d-none');
+        }
     }
 
     function showFieldError(inputId, errorId) {
@@ -738,9 +750,19 @@
 
         if (!valid) return false;
 
+        const errBanner = document.getElementById('productsSubmitError');
         if (document.getElementById('productsStack').children.length === 0) {
-            alert('Please add at least one product before submitting your application.');
+            if (errBanner) {
+                errBanner.classList.remove('d-none');
+                errBanner.classList.add('d-flex');
+                errBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
             return false;
+        } else {
+            if (errBanner) {
+                errBanner.classList.remove('d-flex');
+                errBanner.classList.add('d-none');
+            }
         }
         return true;
     }

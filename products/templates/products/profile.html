@@ -1577,7 +1577,7 @@
                         <!-- RESTORED PHONE NUMBER -->
                         <div class="mb-3"><label class="small text-muted fw-bold">Phone Number</label><input type="text"
                                 name="phone_number" id="id_phone_number" value="{{ user.phone_number|default:'' }}"
-                                class="bicol-input" readonly></div>
+                                class="bicol-input" readonly maxlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '').substring(0, 11);"></div>
                     </div>
 
                     <div class="col-md-7 ps-lg-4 text-start">
@@ -1753,8 +1753,6 @@
                                     {{ group.status }}
                                     {% if group.status == 'Processing' %}
                                     <i class="fas fa-brush"></i>
-                                    {% elif group.status == 'Prepared' %}
-                                    <i class="fas fa-box"></i>
                                     {% elif group.status == 'Shipped' %}
                                     <i class="fas fa-truck"></i>
                                     {% elif group.status == 'Delivered' %}
@@ -1936,7 +1934,7 @@
                                             name="zipcode" required></div>
                                 </div>
                             </div>
-                            <div class="del-input-group"><label>Phone</label><input type="text" name="phone" required>
+                            <div class="del-input-group"><label>Phone</label><input type="text" name="phone" required maxlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '').substring(0, 11);">
                             </div>
                         </div>
                         <div class="col-md-6 ps-4">
@@ -1996,7 +1994,7 @@
                                 </div>
                             </div>
                             <div class="del-input-group"><label>Phone</label><input type="text" name="phone"
-                                    value="{{ addr.phone_num }}"></div>
+                                    value="{{ addr.phone_num }}" maxlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '').substring(0, 11);"></div>
                         </div>
                         <div class="col-md-6 ps-4">
                             <span class="small fw-bold text-muted mb-2 d-block">Pinpoint Location</span>
