@@ -72,13 +72,7 @@
         box-shadow: 0 12px 24px rgba(93, 58, 45, 0.08);
         transform: translateY(-3px);
     }
-    .stat-bar {
-        height: 100%;
-        left: 0;
-        position: absolute;
-        top: 0;
-        width: 6px;
-    }
+
     .stat-label {
         color: #a68a7a;
         font-size: 0.7rem;
@@ -139,21 +133,18 @@
 <div class="row g-4 mb-5">
     <div class="col-md-4">
         <div class="stat-card shadow-sm">
-            <div class="stat-bar" style="background: var(--bicol-primary);"></div>
             <div class="stat-label">Total Revenue</div>
             <div class="stat-value">PHP {{ total_revenue|floatformat:2 }}</div>
         </div>
     </div>
     <div class="col-md-4">
         <div class="stat-card shadow-sm">
-            <div class="stat-bar" style="background: var(--bicol-green);"></div>
             <div class="stat-label">Total Orders</div>
             <div class="stat-value">{{ total_orders }}</div>
         </div>
     </div>
     <div class="col-md-4">
         <div class="stat-card shadow-sm">
-            <div class="stat-bar" style="background: var(--bicol-gold);"></div>
             <div class="stat-label">New Users</div>
             <div class="stat-value">{{ total_users }}</div>
         </div>

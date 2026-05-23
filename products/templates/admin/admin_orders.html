@@ -546,23 +546,58 @@
                         <div class="modal-body p-4">
                             <div class="row">
                                 <div class="col-md-5 border-end pe-4">
-                                    <h6 class="modal-section-title">CUSTOMER INFORMATION</h6>
-                                    <p class="mb-1 small"><strong>Name:</strong> {{ order.user.get_full_name|default:order.user.username }}</p>
-                                    <p class="mb-1 small"><strong>Email:</strong> {{ order.user.email }}</p>
-                                    <p class="mb-3 small"><strong>User ID:</strong> {{ order.user.id }}</p>
-                                    <div class="d-flex align-items-start mb-2">
-                                        <i class="fas fa-map-marker-alt mt-1 me-2 text-secondary"></i>
-                                        <span class="small">
-                                            {% if order.customer_address %}
-                                            {{ order.customer_address.street }}, {{ order.customer_address.brgy }}<br>
-                                            {{ order.customer_address.municipality }} {{ order.customer_address.zipcode }}
-                                            {% else %}
-                                            No delivery address found
-                                            {% endif %}
-                                        </span>
+                                    <h6 class="modal-section-title" style="color: #8d5e4a; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 15px;">CUSTOMER INFORMATION</h6>
+                                    
+                                    <div class="d-flex flex-column gap-3 mb-4">
+                                        <!-- Profile Box -->
+                                        <div class="p-3 rounded-4" style="background: #fffaf7; border: 1.5px solid #eadfd8;">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 40px; height: 40px; background: #f4efe9; color: #8d5e4a; flex-shrink: 0;">
+                                                    <i class="fas fa-user"></i>
+                                                </div>
+                                                <div style="overflow: hidden;">
+                                                    <div style="font-size: 0.7rem; color: #8f776b; font-weight: 800; text-transform: uppercase;">Profile</div>
+                                                    <div class="text-truncate" style="color: #5d3a2d; font-weight: 700; font-size: 0.9rem;">{{ order.user.get_full_name|default:order.user.username }} <span style="color: #a68a7a; font-size: 0.75rem; font-weight: 600;">(#{{ order.user.id }})</span></div>
+                                                    <div class="text-truncate" style="color: #8f776b; font-size: 0.8rem;">{{ order.user.email }}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Contact Box -->
+                                        <div class="p-3 rounded-4" style="background: #fffaf7; border: 1.5px solid #eadfd8;">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 40px; height: 40px; background: #f4efe9; color: #8d5e4a; flex-shrink: 0;">
+                                                    <i class="fas fa-phone"></i>
+                                                </div>
+                                                <div style="overflow: hidden;">
+                                                    <div style="font-size: 0.7rem; color: #8f776b; font-weight: 800; text-transform: uppercase;">Contact Number</div>
+                                                    <div class="text-truncate" style="color: #5d3a2d; font-weight: 700; font-size: 0.9rem;">
+                                                        {% if order.customer_address and order.customer_address.phone_num %}{{ order.customer_address.phone_num }}{% else %}{{ order.user.phone_number|default:"No phone number" }}{% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Address Box -->
+                                        <div class="p-3 rounded-4" style="background: #fffaf7; border: 1.5px solid #eadfd8;">
+                                            <div class="d-flex gap-3">
+                                                <div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 40px; height: 40px; background: #f4efe9; color: #8d5e4a; flex-shrink: 0;">
+                                                    <i class="fas fa-map-marker-alt"></i>
+                                                </div>
+                                                <div>
+                                                    <div style="font-size: 0.7rem; color: #8f776b; font-weight: 800; text-transform: uppercase;">Delivery Address</div>
+                                                    <div style="color: #5d3a2d; font-weight: 600; font-size: 0.85rem; line-height: 1.4; margin-top: 2px;">
+                                                        {% if order.customer_address %}
+                                                        {{ order.customer_address.house_num|default_if_none:"" }} {{ order.customer_address.street }}, {{ order.customer_address.brgy }}<br>
+                                                        {{ order.customer_address.municipality }} {{ order.customer_address.zipcode }}
+                                                        {% else %}
+                                                        <span class="fst-italic" style="color: #a68a7a;">No delivery address provided</span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <p class="mb-4 small"><strong>Contact:</strong> {% if order.customer_address and order.customer_address.phone_num %}{{ order.customer_address.phone_num }}{% else %}{{ order.user.phone_number|default:"No phone number" }}{% endif %}
-                                    </p>
                                 </div>
 
                                 <div class="col-md-7 ps-4">
@@ -570,19 +605,10 @@
                                     <div style="max-height: 280px; overflow-y: auto; padding-right: 5px;">
                                         {% for artist_group in order.artists_grouped %}
                                         <div class="mb-3 border rounded-3 p-2 bg-light-subtle shadow-sm">
-                                            <!-- Artist Header and Status -->
+                                            <!-- Artist Header -->
                                             <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary-subtle">
                                                 <span class="fw-bold d-flex align-items-center gap-2" style="color: #8d5e4a; font-size: 0.75rem; letter-spacing: 0.5px;">
                                                     <span><i class="fas fa-store me-1"></i> {{ artist_group.artist_name|upper }}</span>
-                                                </span>
-                                                <!-- Status Badge -->
-                                                <span class="badge-pill 
-                                                    {% if artist_group.status == 'Delivered' %}st-delivered
-                                                    {% elif artist_group.status == 'Cancelled' %}st-cancelled
-                                                    {% elif artist_group.status == 'Shipped' %}st-shipped
-                                                    {% elif artist_group.status == 'Processing' %}st-processing
-                                                    {% else %}st-pending{% endif %}">
-                                                    {{ artist_group.status }}
                                                 </span>
                                             </div>
                                             
