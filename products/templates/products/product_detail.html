@@ -251,8 +251,8 @@
             <div class="d-flex justify-content-between align-items-start">
                 <div class="d-flex align-items-center">
                     {% with addr=r.user.address_set.first %}
-                        {% if addr and addr.profile_pix %}
-                            <img src="{{ addr.profile_pix.url }}" class="reviewer-avatar me-3 shadow-sm">
+                        {% if r.user.profile_pix %}
+                            <img src="{{ r.user.profile_pix.url }}" class="reviewer-avatar me-3 shadow-sm">
                         {% else %}
                             <div class="reviewer-initials me-3 shadow-sm">{{ r.user.first_name|slice:":1" }}</div>
                         {% endif %}

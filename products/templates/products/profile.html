@@ -1517,8 +1517,8 @@
         <!-- SIDEBAR -->
         <div class="profile-sidebar">
             <div class="profile-pix-wrapper" onclick="document.getElementById('profile_pix_input').click()">
-                {% if address.profile_pix %}
-                <img src="{{ address.profile_pix.url }}" id="sidePreview">
+                {% if request.user.profile_pix %}
+                <img src="{{ request.user.profile_pix.url }}" id="sidePreview">
                 {% else %}
                 <div id="sidePlaceholder"
                     class="w-100 h-100 bg-secondary d-flex align-items-center justify-content-center text-white"><i

@@ -2627,11 +2627,9 @@ def profile_view(request):
             request.user.first_name = request.POST.get('fname')
             request.user.last_name = request.POST.get('lname')
             request.user.phone_number = phone_number
+            if request.FILES.get('profile_pix'):
+                request.user.profile_pix = request.FILES.get('profile_pix')
             request.user.save()
-            if address:
-                if request.FILES.get('profile_pix'):
-                    address.profile_pix = request.FILES.get('profile_pix')
-                address.save()
             return redirect('/profile/?tab=account')
 
         # --- ADD NEW ADDRESS ---

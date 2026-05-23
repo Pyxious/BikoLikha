@@ -51,7 +51,7 @@ class Address(models.Model):
     zipcode = models.CharField(max_length=10, db_column='CUST_ZIPCODE', null=True)
     latitude = models.DecimalField(max_digits=9, decimal_places=6, db_column='LATITUDE', null=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, db_column='LONGITUDE', null=True)
-    profile_pix = models.ImageField(upload_to='profile_pics/', db_column='PROFILE_PIX', null=True, blank=True)
+
     is_default = models.BooleanField(default=False)
 
     class Meta:

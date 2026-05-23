@@ -11,6 +11,13 @@ class User(AbstractUser):
         db_column='PHONE_NUMBER',
     )
 
+    profile_pix = models.ImageField(
+        upload_to='profile_pics/', 
+        db_column='PROFILE_PIX', 
+        null=True, 
+        blank=True
+    )
+
     class Meta:
         db_table = 'auth_user'
 

@@ -726,11 +726,48 @@ function animateToCart(btnElement) {
     }, 800);
 }
 
-// Global function to handle AJAX Add to Cart
+function showThemedAlert(message) {
+    const alertDiv = document.createElement("div");
+    alertDiv.className = "alert shadow-lg position-fixed top-0 start-50 translate-middle-x mt-4 d-flex align-items-center";
+    alertDiv.style.zIndex = "9999";
+    alertDiv.style.minWidth = "320px";
+    alertDiv.style.borderRadius = "16px";
+    alertDiv.style.border = "1.5px solid #d9a38f";
+    alertDiv.style.background = "linear-gradient(135deg, #fff3ee, #fffaf7)";
+    alertDiv.style.color = "#8d5e4a";
+    alertDiv.style.fontWeight = "700";
+    alertDiv.innerHTML = `<i class="fas fa-exclamation-circle me-3 fs-5"></i> <span>${message}</span>`;
+    
+    document.body.appendChild(alertDiv);
+    
+    setTimeout(() => {
+        alertDiv.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+        alertDiv.style.opacity = "0";
+        alertDiv.style.transform = "translate(-50%, -20px)";
+        setTimeout(() => alertDiv.remove(), 400);
+    }, 3500);
+}
+
 // Global function to handle AJAX Add to Cart
 async function handleAddToCart(event, productId) {
     event.preventDefault();
     const btn = event.currentTarget;
+    
+    // Cooldown check (3 seconds)
+    if (btn.hasAttribute('data-cooldown')) {
+        showThemedAlert("Please wait a moment before adding again.");
+        return;
+    }
+    
+    btn.setAttribute('data-cooldown', 'true');
+    const origHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+    
+    // Remove cooldown and restore text after 3 seconds
+    setTimeout(() => {
+        btn.removeAttribute('data-cooldown');
+        btn.innerHTML = origHTML;
+    }, 3000);
     
     // Find quantity from the input box on the page
     const qtyInput = document.querySelector('input[name="quantity"]');
@@ -768,7 +805,7 @@ async function handleAddToCart(event, productId) {
                 badge.style.display = data.cart_count > 0 ? 'block' : 'none';
             }
         } else {
-            alert(data.message || "Error adding to cart");
+            showThemedAlert(data.message || "Error adding to cart");
         }
     } catch (error) {
         console.error('Error:', error);

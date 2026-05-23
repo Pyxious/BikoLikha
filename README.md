@@ -21,8 +21,8 @@ Before beginning, ensure you have the following software installed on your machi
 ### 1. Clone the Repository
 Open your terminal (or PowerShell/Command Prompt on Windows) and clone the project repository:
 ```bash
-git clone <repository-url>
-cd BicoLikha_adet
+git clone <github.com/Pyxious/BicoLikha.git>
+cd BicoLikh
 ```
 
 ### 2. Configure the MySQL Database
@@ -36,11 +36,7 @@ Django is configured to connect to a MySQL database named `bl_db_adet`.
      CREATE DATABASE bl_db_adet CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
      ```
 3. **Import Database Dump**:
-   - Locate the database dump file `bl_db_v1.sql` in the project root directory.
-   - **Using Terminal/CLI**:
-     ```bash
-     mysql -u root bl_db_adet < bl_db_v1.sql
-     ```
+   - Locate the database dump file `bl_db_ade.sql in the project root directory.
    - **Using phpMyAdmin**:
      - Select `bl_db_adet` from the sidebar.
      - Go to the **Import** tab.
@@ -59,8 +55,13 @@ Create and activate a virtual environment to isolate the project's dependencies:
 ### 4. Install Project Dependencies
 With the virtual environment activated, install the required packages:
 ```bash
-pip install --upgrade pip
+pip install --upgrade pip 
 pip install -r requirements.txt
+```
+If that does not work, try:
+```bash 
+python -m pip install --upgrade
+python -m pip install -r requirements.txt
 ```
 
 ### 5. Configure Environment Variables
@@ -93,7 +94,11 @@ Once started, the application will be accessible at: **`http://127.0.0.1:8000/`*
 - **Django Default Admin Site**: `http://127.0.0.1:8000/admin/`
 
 ### Creating a New Administrative Account
-If you need a new administrator account, run the following command in your terminal and follow the prompts:
+If you need a new administrator account, run the following command in your terminal and follow the prompts or you can use the existing administrative accounts:
+
+username: vince
+password: 123
+
 ```bash
 python manage.py createsuperuser
 ```

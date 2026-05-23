@@ -368,8 +368,8 @@
                         <div class="artist-circle">
                             {% if artist.artist_image_url %}
                                 <img src="{{ artist.artist_image_url }}" alt="{{ artist.artist_name }}">
-                            {% elif address and address.profile_pix %}
-                                <img src="{{ address.profile_pix.url }}" alt="{{ artist.artist_name }}">
+                            {% elif artist.user and artist.user.profile_pix %}
+                                <img src="{{ artist.user.profile_pix.url }}" alt="{{ artist.artist_name }}">
                             {% else %}
                                 <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="background:#fff;">
                                     <i class="fas fa-user" style="font-size:4rem; color:#8d5e4a;"></i>
