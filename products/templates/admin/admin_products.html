@@ -54,6 +54,7 @@
     <div class="d-flex gap-2">
         <button class="btn btn-outline-dark rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#popularAdModal">+ Popular Ad</button>
         <button class="btn btn-outline-dark rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#categoryModal">+ Category</button>
+        <button class="btn btn-outline-danger rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#deleteCategoryModal">- Category</button>
         <button class="btn-add-prod shadow-sm" data-bs-toggle="modal" data-bs-target="#productModal">+ Add Product</button>
     </div>
 </div>
@@ -153,12 +154,12 @@
                             <form method="POST">
                                 {% csrf_token %}
                                 <input type="hidden" name="stock_request_id" value="{{ stock_request.request_id }}">
-                                <button type="submit" name="reject_stock_adjustment" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="return confirm('Reject this stock request?')">Reject</button>
+                                <button type="submit" name="reject_stock_adjustment" class="btn btn-sm btn-reject rounded-pill px-3" onclick="return confirm('Reject this stock request?')">Reject</button>
                             </form>
                             <form method="POST">
                                 {% csrf_token %}
                                 <input type="hidden" name="stock_request_id" value="{{ stock_request.request_id }}">
-                                <button type="submit" name="approve_stock_adjustment" class="btn btn-sm rounded-pill px-3 text-white" style="background:#5f9e40;" onclick="return confirm('Approve this stock request?')">Approve</button>
+                                <button type="submit" name="approve_stock_adjustment" class="btn btn-sm btn-approve rounded-pill px-3 text-white" onclick="return confirm('Approve this stock request?')">Approve</button>
                             </form>
                         </div>
                     </td>
@@ -415,77 +416,115 @@
 <div class="modal fade" id="productApplicationModal{{ application.application_id }}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
-            <div class="modal-header border-0">
-                <div>
-                    <h5 class="fw-bold mb-1" style="color: var(--text-brown);">Product Submission: {{ application.artist_name }}</h5>
-                    <div class="text-muted small">Submitted by {{ application.applicant_display_email|default:"No email" }} on {{ application.date_submitted|date:"F d, Y h:i A" }}</div>
+            <form method="POST" style="margin: 0; display: contents;">
+                {% csrf_token %}
+                <input type="hidden" name="application_id" value="{{ application.application_id }}">
+
+                <div class="modal-header border-0">
+                    <div>
+                        <h5 class="fw-bold mb-1" style="color: var(--text-brown);">Product Submission: {{ application.artist_name }}</h5>
+                        <div class="text-muted small">Submitted by {{ application.applicant_display_email|default:"No email" }} on {{ application.date_submitted|date:"F d, Y h:i A" }}</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-4 text-start">
-                <table class="submission-product-table">
-                    <thead>
-                        <tr>
-                            <th>Photo</th>
-                            <th>Product</th>
-                            <th>Category</th>
-                            <th>Price</th>
-                            <th>Stock</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for product in application.existing_category_products %}
-                        <tr>
-                            <td>
-                                <div class="submission-thumb">
-                                    {% if product.preview_image_url %}<img src="{{ product.preview_image_url }}" alt="{{ product.product_name }}">{% else %}<i class="fas fa-image"></i>{% endif %}
-                                </div>
-                            </td>
-                            <td>
-                                <div class="fw-bold">{{ product.product_name }}</div>
-                                <div class="text-muted small">{{ product.clean_description|default:"No description" }}</div>
-                            </td>
-                            <td>{{ product.category.category_name }}</td>
-                            <td class="fw-bold">&#8369;{{ product.product_price|floatformat:2 }}</td>
-                            <td>{{ product.product_stock_qty }}</td>
-                        </tr>
-                        {% endfor %}
-                        {% for product in application.requested_category_products %}
-                        <tr>
-                            <td>
-                                <div class="submission-thumb">
-                                    {% if product.preview_image_url %}<img src="{{ product.preview_image_url }}" alt="{{ product.product_name }}">{% else %}<i class="fas fa-image"></i>{% endif %}
-                                </div>
-                            </td>
-                            <td>
-                                <div class="fw-bold">{{ product.product_name }}</div>
-                                <div class="text-muted small">{{ product.clean_description|default:"No description" }}</div>
-                            </td>
-                            <td>{{ product.requested_category }} <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">New</span></td>
-                            <td class="fw-bold">&#8369;{{ product.product_price|floatformat:2 }}</td>
-                            <td>{{ product.product_stock_qty }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-footer border-0 p-4 pt-0">
-                {% if application.application_status == 'Pending' %}
-                <form method="POST" class="me-auto">
-                    {% csrf_token %}
-                    <input type="hidden" name="application_id" value="{{ application.application_id }}">
-                    <button type="submit" name="reject_artist_application" class="btn btn-outline-danger rounded-pill px-4 fw-bold" onclick="return confirm('Reject this product submission?')">Reject</button>
-                </form>
-                <form method="POST">
-                    {% csrf_token %}
-                    <input type="hidden" name="application_id" value="{{ application.application_id }}">
-                    <button type="submit" name="approve_artist_application" class="btn rounded-pill px-5 fw-bold text-white" style="background:#5f9e40;" onclick="return confirm('Approve and publish these products?')">Approve</button>
-                </form>
-                {% else %}
-                <div class="me-auto small text-muted fw-bold">This submission is {{ application.application_status|lower }} and can no longer be changed.</div>
-                <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">Close</button>
-                {% endif %}
-            </div>
+                <div class="modal-body p-4 text-start">
+                    <table class="submission-product-table">
+                        <thead>
+                            <tr>
+                                <th>Photo</th>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in application.existing_category_products %}
+                            <tr>
+                                <td>
+                                    <div class="submission-thumb">
+                                        {% if product.preview_image_url %}<img src="{{ product.preview_image_url }}" alt="{{ product.product_name }}">{% else %}<i class="fas fa-image"></i>{% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ product.product_name }}</div>
+                                    <div class="text-muted small">{{ product.clean_description|default:"No description" }}</div>
+                                </td>
+                                <td>
+                                    {% if application.application_status == 'Pending' %}
+                                    <select name="prod_category_{{ product.application_product_id }}" class="form-select form-select-sm admin-category-select">
+                                        {% for cat in categories %}
+                                        <option value="{{ cat.category_id }}" {% if cat.category_id == product.category.category_id %}selected{% endif %}>{{ cat.category_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    {% else %}
+                                    {{ product.category.category_name }}
+                                    {% endif %}
+                                </td>
+                                <td class="fw-bold">&#8369;{{ product.product_price|floatformat:2 }}</td>
+                                <td>
+                                    {% if application.application_status == 'Pending' %}
+                                    <div class="stock-adjust-group">
+                                        <button class="btn-stock-control btn-stock-minus" type="button">&minus;</button>
+                                        <input type="number" name="prod_stock_{{ product.application_product_id }}" value="{{ product.product_stock_qty }}" class="prod-stock-input" min="0">
+                                        <button class="btn-stock-control btn-stock-plus" type="button">&plus;</button>
+                                    </div>
+                                    {% else %}
+                                    {{ product.product_stock_qty }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% for product in application.requested_category_products %}
+                            <tr>
+                                <td>
+                                    <div class="submission-thumb">
+                                        {% if product.preview_image_url %}<img src="{{ product.preview_image_url }}" alt="{{ product.product_name }}">{% else %}<i class="fas fa-image"></i>{% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ product.product_name }}</div>
+                                    <div class="text-muted small">{{ product.clean_description|default:"No description" }}</div>
+                                </td>
+                                <td>
+                                    {% if application.application_status == 'Pending' %}
+                                    <select name="prod_category_{{ product.application_product_id }}" class="form-select form-select-sm admin-category-select">
+                                        <option value="requested:{{ product.requested_category }}" selected>New: {{ product.requested_category }}</option>
+                                        {% for cat in categories %}
+                                        <option value="{{ cat.category_id }}">{{ cat.category_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    {% else %}
+                                    {{ product.requested_category }} <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">New</span>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-bold">&#8369;{{ product.product_price|floatformat:2 }}</td>
+                                <td>
+                                    {% if application.application_status == 'Pending' %}
+                                    <div class="stock-adjust-group">
+                                        <button class="btn-stock-control btn-stock-minus" type="button">&minus;</button>
+                                        <input type="number" name="prod_stock_{{ product.application_product_id }}" value="{{ product.product_stock_qty }}" class="prod-stock-input" min="0">
+                                        <button class="btn-stock-control btn-stock-plus" type="button">&plus;</button>
+                                    </div>
+                                    {% else %}
+                                    {{ product.product_stock_qty }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    {% if application.application_status == 'Pending' %}
+                    <button type="submit" name="reject_artist_application" class="btn btn-reject rounded-pill px-4 fw-bold" onclick="return confirm('Reject this product submission?')">Reject</button>
+                    <button type="submit" name="approve_artist_application" class="btn btn-approve rounded-pill px-5 fw-bold text-white" onclick="return confirm('Approve and publish these products?')">Approve</button>
+                    {% else %}
+                    <div class="me-auto small text-muted fw-bold">This submission is {{ application.application_status|lower }} and can no longer be changed.</div>
+                    <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                    {% endif %}
+                </div>
+            </form>
         </div>
     </div>
 </div>

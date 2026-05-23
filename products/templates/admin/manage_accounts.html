@@ -26,10 +26,25 @@
     }
 </style>
 
-<div class="mb-4">
-    <h2 class="fw-bold mb-0" style="color: var(--text-brown);">User Accounts</h2>
-    <p class="text-muted small">Manage customer accounts and remove accounts when necessary. Artist approvals now come
-        from submitted applications.</p>
+<div class="mb-5 d-flex justify-content-between align-items-center gap-3 flex-wrap" style="background: linear-gradient(135deg, #fffaf7 0%, #f4efe9 100%); border: 1px solid #eadfd8; border-radius: 16px; padding: 20px;">
+    <div>
+        <h2 class="mb-0" style="color: #5d3a2d; font-weight: 900; letter-spacing: -0.5px;">User Accounts</h2>
+        
+    </div>
+    
+    <form method="GET" class="d-flex align-items-center gap-2 flex-wrap">
+        <input type="text" name="q" class="form-control form-control-sm px-3" placeholder="Search by name, email..." value="{{ search_query|default:'' }}" style="border-radius: 8px; border: 1.5px solid #8d5e4a; width: auto; min-width: 220px; margin-bottom: 0;">
+        <select name="sort" class="form-select form-select-sm px-3" onchange="this.form.submit()" style="border-radius: 8px; color: #5d3a2d; font-weight: 700; border: 1.5px solid #8d5e4a; width: auto; margin-bottom: 0;">
+            <option value="date_desc" {% if sort_by == 'date_desc' %}selected{% endif %}>Newest First</option>
+            <option value="date_asc" {% if sort_by == 'date_asc' %}selected{% endif %}>Oldest First</option>
+            <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>Name (A-Z)</option>
+            <option value="name_desc" {% if sort_by == 'name_desc' %}selected{% endif %}>Name (Z-A)</option>
+        </select>
+        <button type="submit" class="btn btn-sm px-3" style="background: #8d5e4a; color: white; border-radius: 8px; font-weight: bold;"><i class="fas fa-search"></i></button>
+        {% if search_query %}
+            <a href="?" class="btn btn-sm btn-outline-secondary px-3 d-flex align-items-center" style="border-radius: 8px; font-weight: bold;">Clear</a>
+        {% endif %}
+    </form>
 </div>
 
 <div class="table-container shadow-sm">
@@ -49,7 +64,7 @@
                     <div class="fw-bold">{{ u.first_name }} {{ u.last_name }}</div>
                 </td>
                 <td>{{ u.email }}</td>
-                <td class="text-muted small">{{ u.phone_number|default:"N/A" }}</td>
+                <td class="text-muted small">{% if u.address_info and u.address_info.phone_num %}{{ u.address_info.phone_num }}{% else %}N/A{% endif %}</td>
                 <td class="text-center">
                     <button type="button" class="btn btn-sm btn-outline-danger rounded-circle" data-bs-toggle="modal"
                         data-bs-target="#deleteUser{{ u.id }}">

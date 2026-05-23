@@ -6,8 +6,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import user_passes_test, login_required
 from django.db import transaction
-from django.db.models import Q, Sum, Count, F, Case, When, Value, IntegerField, Min, Max
-from django.db.models.functions import TruncDate
+from django.db.models import Q, Sum, Count, F, Case, When, Value, IntegerField, DecimalField, Min, Max
+from django.db.models.functions import TruncDate, Coalesce
 from django.http import JsonResponse, HttpResponse
 from django.core.paginator import Paginator
 from django.core.files.base import ContentFile
@@ -66,7 +66,7 @@ def bicolikha_ai_chat(request):
             "- Customers can Add to Bag or Buy Now. In the bag, only selected items proceed to checkout. "
             "- Checkout requires a complete saved delivery address: street, barangay, municipality, ZIP code, and phone number. Customers can save multiple addresses and choose one at checkout. "
             "- Address forms use a Leaflet map to save latitude and longitude for more accurate delivery location. "
-            "- Shipping uses Bicol Express Courier. Shipping is PHP 60.00 per unique artist in the order, so items from two artists cost PHP 120.00 shipping. "
+            "- Shipping uses Bicol Express Courier. Shipping is a flat rate of PHP 60.00 for the entire order, as BicoLikha acts as a centralized warehouse. "
             "- Payment options are Cash on Delivery and Mamaya Online Payment. Mamaya is treated as paid at checkout; Cash on Delivery stays pending until delivery. "
             "- After checkout, the order status starts as Processing. Admin can update orders to Prepared, Shipped, Delivered, or Cancelled. "
             "- Shipment statuses sync with order updates: Preparing, Prepared, In Transit, Arrived, or Cancelled. "
@@ -235,13 +235,14 @@ def _get_primary_address(user):
 
 
 def _create_or_update_address_from_post(request, user, instance=None):
+    house_num = (request.POST.get('house_num') or '').strip()
     street = (request.POST.get('st_name') or '').strip()
     brgy = (request.POST.get('brgy') or '').strip()
     municipality = (request.POST.get('municipality') or '').strip()
     zipcode = (request.POST.get('zipcode') or '').strip()
     phone = re.sub(r'\D', '', request.POST.get('phone') or '')
 
-    if not all([street, brgy, municipality, zipcode, phone]):
+    if not all([street, house_num, brgy, municipality, zipcode, phone]):
         raise ValueError("Please complete all address fields before saving.")
 
     if len(phone) != 11:
@@ -258,6 +259,7 @@ def _create_or_update_address_from_post(request, user, instance=None):
     else:
         address = instance
 
+    address.house_num = house_num
     address.street = street
     address.brgy = brgy
     address.municipality = municipality
@@ -865,47 +867,7 @@ from django.contrib.auth.decorators import user_passes_test
 def admin_users(request):
     """General Users overview page for the dashboard."""
     
-    # 1. --- HANDLE POST ACTIONS (Approve/Reject) ---
-    if request.method == 'POST':
-        application = get_object_or_404(
-            ArtistApplication.objects.select_related('user'),
-            application_id=request.POST.get('application_id')
-        )
-
-        if 'approve_artist_application' in request.POST:
-            # Security Check: Only allow if status is still Pending
-            if application.application_status != 'Pending':
-                messages.error(request, f"{application.artist_name} has already been {application.application_status.lower()} and can no longer be changed.")
-                return redirect('admin_users')
-
-            # Use your helper function to process approval
-            _approve_artist_application(application)
-            _send_application_email(
-                application,
-                "Bicolikha Artist Application Approved",
-                f"Your artist application for {application.artist_name} has been approved."
-            )
-            _log_audit(request, f"Approved artist application for {application.artist_name}")
-            messages.success(request, f"Approved artist application for {application.artist_name}.")
-            return redirect('admin_users')
-
-        if 'reject_artist_application' in request.POST:
-            # Security Check: Only allow if status is still Pending
-            if application.application_status != 'Pending':
-                messages.error(request, f"{application.artist_name} has already been {application.application_status.lower()} and can no longer be changed.")
-                return redirect('admin_users')
-
-            application.application_status = 'Rejected'
-            application.date_reviewed = timezone.now()
-            application.save(update_fields=['application_status', 'date_reviewed'])
-            _send_application_email(
-                application,
-                "Bicolikha Artist Application Rejected",
-                f"Your artist application for {application.artist_name} was not approved."
-            )
-            _log_audit(request, f"Rejected artist application for {application.artist_name}")
-            messages.success(request, f"Rejected artist application for {application.artist_name}.")
-            return redirect('admin_users')
+    # No POST actions for admin_users anymore
 
     # --- GET FILTER PARAMETERS ---
     now = timezone.now()
@@ -958,18 +920,7 @@ def admin_users(request):
     for m in range(1, 13):
         months_list.append({'num': m, 'name': calendar.month_name[m]})
 
-    # --- 5. APPLICATIONS ---
-    application_query = request.GET.copy()
-    application_query.pop('application_status', None)
-    application_querystring = application_query.urlencode()
-    artist_application_counts = {
-        status: ArtistApplication.objects.filter(application_status=status).count()
-        for status in ['Pending', 'Approved', 'Rejected']
-    }
-    recent_artist_applications = ArtistApplication.objects.filter(
-        application_status=artist_application_status
-    ).select_related('user').prefetch_related('products', 'products__category').order_by('-date_submitted')[:8]
-    _decorate_artist_applications(recent_artist_applications)
+    # Applications moved to admin_manage_artists
 
     context = {
         'total_users': total_users_count,
@@ -980,14 +931,11 @@ def admin_users(request):
         'regular_customers': regular_customers,
         'registration_trends': registration_trends,
         'trend_labels': trend_labels,
-        'recent_artist_applications': recent_artist_applications,
-        'artist_application_status': artist_application_status,
-        'artist_application_counts': artist_application_counts,
-        'application_querystring': application_querystring,
         'months_list': months_list,
         'selected_month': selected_month,
         'selected_year': selected_year,
         'current_month_name': calendar.month_name[selected_month],
+        'categories': Category.objects.all(),
     }
     return render(request, 'admin/admin_users.html', context)
 
@@ -1090,7 +1038,7 @@ def admin_analytics(request):
     order_base = Order.objects.filter(**period_filter)
     revenue_orders = order_base.exclude(status='Cancelled')
 
-    total_revenue = revenue_orders.aggregate(Sum('total_amount'))['total_amount__sum'] or 0
+    total_revenue = Order.objects.exclude(status='Cancelled').aggregate(Sum('total_amount'))['total_amount__sum'] or 0
     category_sales = list(
         OrderDetail.objects
         .filter(order__created_at__gte=period['start'], order__created_at__lt=period['end'])
@@ -1143,11 +1091,37 @@ def admin_manage_accounts(request):
             _log_audit(request, f"Promoted {target_user.email or target_user.username} to artist")
             return redirect('manage_accounts')
 
-    users = User.objects.filter(is_staff=False).order_by('-date_joined')
+    search_query = request.GET.get('q', '').strip()
+    sort_by = request.GET.get('sort', 'date_desc')
+
+    users = User.objects.filter(is_staff=False)
+
+    if search_query:
+        from django.db.models import Q
+        users = users.filter(
+            Q(first_name__icontains=search_query) |
+            Q(last_name__icontains=search_query) |
+            Q(email__icontains=search_query) |
+            Q(username__icontains=search_query)
+        )
+
+    if sort_by == 'date_asc':
+        users = users.order_by('date_joined')
+    elif sort_by == 'name_asc':
+        users = users.order_by('first_name', 'last_name')
+    elif sort_by == 'name_desc':
+        users = users.order_by('-first_name', '-last_name')
+    else:
+        users = users.order_by('-date_joined')
+
     for u in users:
-        u.address_info = Address.objects.filter(user=u, address_type='Default').first()
+        u.address_info = Address.objects.filter(user=u).first()
         
-    return render(request, 'admin/manage_accounts.html', {'users': users})
+    return render(request, 'admin/manage_accounts.html', {
+        'users': users,
+        'search_query': search_query,
+        'sort_by': sort_by,
+    })
 
 @user_passes_test(lambda u: u.is_staff, login_url='admin_login')
 def admin_products(request):
@@ -1181,9 +1155,32 @@ def admin_products(request):
 
         if 'approve_artist_application' in request.POST or 'reject_artist_application' in request.POST:
             application = get_object_or_404(
-                ArtistApplication.objects.select_related('user'),
+                ArtistApplication,
                 application_id=request.POST.get('application_id')
             )
+
+            # Save any category/stock edits before processing approval or rejection
+            if application.application_status == 'Pending':
+                for product in application.products.all():
+                    cat_id_str = request.POST.get(f'prod_category_{product.application_product_id}')
+                    stock_qty_str = request.POST.get(f'prod_stock_{product.application_product_id}')
+                    
+                    if cat_id_str:
+                        if cat_id_str.startswith('requested:'):
+                            new_cat_name = cat_id_str.split(':', 1)[1]
+                            _parse_application_product_details(product)
+                            product.product_description = f"{product.clean_description}\n\nRequested category: {new_cat_name}".strip()
+                        else:
+                            _parse_application_product_details(product)
+                            product.product_description = product.clean_description
+                            product.category_id = int(cat_id_str)
+                            
+                    if stock_qty_str is not None:
+                        try:
+                            product.product_stock_qty = int(stock_qty_str)
+                        except (ValueError, TypeError):
+                            pass
+                    product.save()
 
             if 'approve_artist_application' in request.POST:
                 if application.application_status != 'Pending':
@@ -1223,6 +1220,14 @@ def admin_products(request):
             if name:
                 Category.objects.create(category_name=name, category_desc=desc)
                 _log_audit(request, f"Added category {name}")
+                
+        # --- ACTION: DELETE CATEGORY ---
+        elif 'delete_category' in request.POST:
+            cat_id = request.POST.get('category_id')
+            cat = get_object_or_404(Category, category_id=cat_id)
+            cat_name = cat.category_name
+            cat.delete()
+            _log_audit(request, f"Deleted category {cat_name}")
         
         # --- ACTION: ADD PRODUCT ---
         elif 'add_product' in request.POST:
@@ -1342,7 +1347,7 @@ def admin_products(request):
 
     product_submissions_query = ArtistApplication.objects.filter(
         application_status=product_submission_status
-    ).select_related('user').prefetch_related('products', 'products__category').order_by('-date_submitted')
+    ).prefetch_related('products', 'products__category').order_by('-date_submitted')
     product_submissions_paginator = Paginator(product_submissions_query, 6)
     product_submissions_page = product_submissions_paginator.get_page(request.GET.get('submission_page'))
     product_submissions = product_submissions_page.object_list
@@ -1409,18 +1414,21 @@ def admin_products(request):
 
 @user_passes_test(lambda u: u.is_staff, login_url='admin_login')
 def admin_orders(request):
-    sort_by = request.GET.get('sort', 'date_desc')
-    sort_map = {
+    sort_fields_map = {
         'date_desc': ['-created_at', '-order_id'],
         'date_asc': ['created_at', 'order_id'],
         'artist_asc': ['artist_sort', '-created_at'],
         'artist_desc': ['-artist_sort', '-created_at'],
         'price_desc': ['-total_amount', '-created_at'],
         'price_asc': ['total_amount', '-created_at'],
-        'day_desc': ['-created_at', '-order_id'],
     }
-    if sort_by not in sort_map:
+    sort_by = request.GET.get('sort', 'date_desc')
+    if sort_by not in sort_fields_map:
         sort_by = 'date_desc'
+
+    group_by = request.GET.get('group', 'day')
+    if group_by not in ['none', 'day', 'week', 'month']:
+        group_by = 'day'
 
     status_filter = request.GET.get('status', 'Processing')
     if status_filter not in ['All', 'Processing', 'Shipped', 'Delivered', 'Cancelled']:
@@ -1431,12 +1439,15 @@ def admin_orders(request):
         # 1. Handle Bulk Actions
         if 'bulk_action' in request.POST:
             action = request.POST.get('bulk_action') # 'ship', 'deliver', 'cancel'
-            order_ids = request.POST.getlist('selected_orders')
+            raw_order_ids = request.POST.getlist('selected_orders')
+            order_ids = [o_id for o_id in raw_order_ids if str(o_id).isdigit()]
             
             if order_ids:
                 with transaction.atomic():
+                    processed_ids = []
                     for o_id in order_ids:
                         order = get_object_or_404(Order, order_id=o_id)
+                        processed_ids.append(f"#BK-{order.order_id}")
                         order_items = OrderDetail.objects.filter(order=order).select_related('product', 'product__artist')
                         
                         if action == 'ship':
@@ -1466,12 +1477,12 @@ def admin_orders(request):
                                     f"Admin updated your items in Order #BK-{order.order_id} to Shipped."
                                 )
                             order.save()
-                            _log_audit(request, f"Bulk updated order #BK-{order.order_id} to Shipped")
                             
                         elif action == 'deliver':
                             order.status = 'Delivered'
                             if order.shipment:
                                 order.shipment.shipment_status = 'Arrived'
+                                order.shipment.date_arrived = timezone.now().date()
                                 order.shipment.save()
                             if order.payment:
                                 order.payment.status = 'Paid'
@@ -1497,7 +1508,6 @@ def admin_orders(request):
                                     f"Admin updated your items in Order #BK-{order.order_id} to Delivered."
                                 )
                             order.save()
-                            _log_audit(request, f"Bulk updated order #BK-{order.order_id} to Delivered")
                             
                         elif action == 'cancel':
                             # Restore stock for each item if order wasn't already Cancelled
@@ -1532,10 +1542,20 @@ def admin_orders(request):
                                     f"Admin cancelled Order #BK-{order.order_id} containing your products."
                                 )
                             order.save()
-                            _log_audit(request, f"Bulk cancelled order #BK-{order.order_id}")
+
+                    if processed_ids:
+                        joined_ids = ', '.join(processed_ids)
+                        order_word = 'order' if len(processed_ids) == 1 else 'orders'
+                        if action == 'ship':
+                            _log_audit(request, f"Updated {order_word} {joined_ids} to Shipped")
+                        elif action == 'deliver':
+                            _log_audit(request, f"Updated {order_word} {joined_ids} to Delivered")
+                        elif action == 'cancel':
+                            _log_audit(request, f"Cancelled {order_word} {joined_ids}")
                 
-                messages.success(request, f"Successfully processed bulk action for {len(order_ids)} orders.")
-            return redirect(f"/management/orders/?status={status_filter}&sort={sort_by}")
+                order_word_msg = 'order' if len(order_ids) == 1 else 'orders'
+                messages.success(request, f"Successfully processed {len(order_ids)} {order_word_msg}.")
+            return redirect(f"/management/orders/?status={status_filter}&sort={sort_by}&group={group_by}")
 
         # 2. Handle Individual Status Update (Existing POST logic)
         elif 'update_status' in request.POST:
@@ -1544,7 +1564,7 @@ def admin_orders(request):
             
             # Redundant/unused individual update logic, safely cleaned
             order = get_object_or_404(Order, order_id=request.POST.get('order_id'))
-            return redirect(f"/management/orders/?status={status_filter}&sort={sort_by}")
+            return redirect(f"/management/orders/?status={status_filter}&sort={sort_by}&group={group_by}")
 
     # Dynamic status counts for filters
     all_count = Order.objects.count()
@@ -1552,6 +1572,28 @@ def admin_orders(request):
     shipped_count = Order.objects.filter(status='Shipped').count()
     delivered_count = Order.objects.filter(status='Delivered').count()
     cancelled_count = Order.objects.filter(status='Cancelled').count()
+
+    # Determine order_by keys
+    if group_by == 'none':
+        order_by_keys = sort_fields_map[sort_by]
+    else:
+        # Grouping active. Primary sort is datetime, secondary is selected sort.
+        is_asc = (sort_by == 'date_asc')
+        primary_date_key = 'created_at' if is_asc else '-created_at'
+        
+        secondary_keys = []
+        if sort_by == 'artist_asc':
+            secondary_keys = ['artist_sort']
+        elif sort_by == 'artist_desc':
+            secondary_keys = ['-artist_sort']
+        elif sort_by == 'price_desc':
+            secondary_keys = ['-total_amount']
+        elif sort_by == 'price_asc':
+            secondary_keys = ['total_amount']
+        else:
+            secondary_keys = ['order_id' if is_asc else '-order_id']
+            
+        order_by_keys = [primary_date_key] + secondary_keys
 
     # Query setup and filtering
     orders_query = Order.objects.all()
@@ -1562,7 +1604,7 @@ def admin_orders(request):
         orders_query
         .select_related('user', 'payment', 'shipment', 'shipment__address')
         .annotate(artist_sort=Min('orderdetail__product__artist__artist_name'))
-        .order_by(*sort_map[sort_by])
+        .order_by(*order_by_keys)
     )
 
     for o in orders:
@@ -1591,9 +1633,30 @@ def admin_orders(request):
         o.artist_names = [data['artist_name'] for data in o.artists_grouped]
         o.item_count = o.items.count()
 
+        # Add grouping metadata for templates
+        local_dt = timezone.localtime(o.created_at)
+        if group_by == 'day':
+            o.group_value = local_dt.strftime('%Y-%m-%d')
+            o.group_display = local_dt.strftime('%B %d, %Y')
+            o.group_icon = 'far fa-calendar-alt'
+        elif group_by == 'week':
+            year, week, _ = local_dt.isocalendar()
+            o.group_value = f"{year}-W{week:02d}"
+            o.group_display = f"Week {week}, {year}"
+            o.group_icon = 'fas fa-calendar-week'
+        elif group_by == 'month':
+            o.group_value = local_dt.strftime('%Y-%m')
+            o.group_display = local_dt.strftime('%B %Y')
+            o.group_icon = 'far fa-calendar'
+        else:
+            o.group_value = ''
+            o.group_display = ''
+            o.group_icon = ''
+
     return render(request, 'admin/admin_orders.html', {
         'orders': orders,
         'current_sort': sort_by,
+        'current_group': group_by,
         'current_status': status_filter,
         'all_count': all_count,
         'processing_count': processing_count,
@@ -1986,8 +2049,8 @@ def _export_artist_sales_pdf(report):
 @user_passes_test(lambda u: u.is_staff, login_url='admin_login')
 def admin_reports(request):
     sales = Order.objects.exclude(status='Cancelled').aggregate(total_revenue=Sum('total_amount'), total_items=Sum('total_qty'))
-    top_products = OrderDetail.objects.values('product__title').annotate(total_sold=Sum('quantity'), total_earned=Sum('subtotal')).order_by('-total_sold')[:5]
-    audit_logs = AuditLog.objects.select_related('user').order_by('-timestamp')[:10]
+    top_products = OrderDetail.objects.values('product__title').annotate(total_sold=Sum('quantity'), total_earned=Sum('subtotal')).order_by('-total_sold')[:13]
+    audit_logs = AuditLog.objects.select_related('user').order_by('-timestamp')[:8]
     biweekly_report = _get_artist_biweekly_report(request)
 
     if request.GET.get('export') == 'csv':
@@ -2028,6 +2091,67 @@ def admin_security_logs(request):
 @user_passes_test(lambda u: u.is_staff, login_url='admin_login')
 def admin_manage_artists(request):
     if request.method == 'POST':
+        if 'approve_artist_application' in request.POST or 'reject_artist_application' in request.POST:
+            application = get_object_or_404(
+                ArtistApplication,
+                application_id=request.POST.get('application_id')
+            )
+
+            # Save any category/stock edits before processing approval or rejection
+            if application.application_status == 'Pending':
+                for product in application.products.all():
+                    cat_id_str = request.POST.get(f'prod_category_{product.application_product_id}')
+                    stock_qty_str = request.POST.get(f'prod_stock_{product.application_product_id}')
+                    
+                    if cat_id_str:
+                        if cat_id_str.startswith('requested:'):
+                            new_cat_name = cat_id_str.split(':', 1)[1]
+                            _parse_application_product_details(product)
+                            product.product_description = f"{product.clean_description}\n\nRequested category: {new_cat_name}".strip()
+                        else:
+                            _parse_application_product_details(product)
+                            product.product_description = product.clean_description
+                            product.category_id = int(cat_id_str)
+                            
+                    if stock_qty_str is not None:
+                        try:
+                            product.product_stock_qty = int(stock_qty_str)
+                        except (ValueError, TypeError):
+                            pass
+                    product.save()
+
+            if 'approve_artist_application' in request.POST:
+                if application.application_status != 'Pending':
+                    messages.error(request, f"{application.artist_name} has already been {application.application_status.lower()} and can no longer be changed.")
+                    return redirect('manage_artists')
+
+                _approve_artist_application(application)
+                _send_application_email(
+                    application,
+                    "Bicolikha Artist Application Approved",
+                    f"Your artist application for {application.artist_name} has been approved."
+                )
+                _log_audit(request, f"Approved artist application for {application.artist_name}")
+                messages.success(request, f"Approved artist application for {application.artist_name}.")
+                return redirect('manage_artists')
+
+            if 'reject_artist_application' in request.POST:
+                if application.application_status != 'Pending':
+                    messages.error(request, f"{application.artist_name} has already been {application.application_status.lower()} and can no longer be changed.")
+                    return redirect('manage_artists')
+
+                application.application_status = 'Rejected'
+                application.date_reviewed = timezone.now()
+                application.save(update_fields=['application_status', 'date_reviewed'])
+                _send_application_email(
+                    application,
+                    "Bicolikha Artist Application Rejected",
+                    f"Your artist application for {application.artist_name} was not approved."
+                )
+                _log_audit(request, f"Rejected artist application for {application.artist_name}")
+                messages.success(request, f"Rejected artist application for {application.artist_name}.")
+                return redirect('manage_artists')
+
         artist = get_object_or_404(Artist, artist_id=request.POST.get('artist_id'))
         if 'unpromote_artist' in request.POST:
             artist_label = artist.artist_name
@@ -2057,8 +2181,55 @@ def admin_manage_artists(request):
             _log_audit(request, f"Updated artist profile for {artist.artist_name}")
             messages.success(request, f"Updated artist profile for {artist.artist_name}.")
         return redirect('manage_artists')
+        
+    query = request.GET.get('q', '').strip()
+    sort = request.GET.get('sort', 'name_asc')
+    
+    artist_application_status = request.GET.get('application_status', 'Pending')
+    if artist_application_status not in ['Pending', 'Approved', 'Rejected']:
+        artist_application_status = 'Pending'
+        
+    application_query = request.GET.copy()
+    application_query.pop('application_status', None)
+    application_querystring = application_query.urlencode()
+    artist_application_counts = {
+        status: ArtistApplication.objects.filter(application_status=status).count()
+        for status in ['Pending', 'Approved', 'Rejected']
+    }
+    recent_artist_applications = ArtistApplication.objects.filter(
+        application_status=artist_application_status
+    ).prefetch_related('products', 'products__category').order_by('-date_submitted')[:8]
+    _decorate_artist_applications(recent_artist_applications)
+
+    artists = Artist.objects.annotate(
+        total_sales=Coalesce(Sum('artwork__orderdetail__subtotal', filter=~Q(artwork__orderdetail__order__status='Cancelled')), Value(0.0), output_field=DecimalField(max_digits=10, decimal_places=2))
+    )
+
+    if query:
+        artists = artists.filter(
+            Q(artist_name__icontains=query) |
+            Q(artist_email__icontains=query) |
+            Q(artist_municipality__icontains=query)
+        )
+
+    if sort == 'sales_desc':
+        artists = artists.order_by('-total_sales', 'artist_name')
+    elif sort == 'sales_asc':
+        artists = artists.order_by('total_sales', 'artist_name')
+    elif sort == 'name_desc':
+        artists = artists.order_by('-artist_name')
+    else:
+        artists = artists.order_by('artist_name')
+
     return render(request, 'admin/manage_artists.html', {
-        'artists': Artist.objects.order_by('artist_name')
+        'artists': artists,
+        'q': query,
+        'sort': sort,
+        'recent_artist_applications': recent_artist_applications,
+        'artist_application_status': artist_application_status,
+        'artist_application_counts': artist_application_counts,
+        'application_querystring': application_querystring,
+        'categories': Category.objects.all(),
     })
 
 @user_passes_test(lambda u: u.is_staff, login_url='admin_login')
@@ -2916,8 +3087,7 @@ def place_order(request):
                     applied_uservoucher.date_used = tz.now()
                     applied_uservoucher.save()
 
-                # 6. Save Details, Deduct Stock, and Notify Artists
-                artist_order_items = {}
+                # 6. Save Details and Deduct Stock
                 for item in order_items:
                     OrderDetail.objects.create(
                         order=order, product=item['prod'], price=item['prod'].price,
@@ -2927,17 +3097,6 @@ def place_order(request):
                     if item['prod'].stock_qty is not None:
                         item['prod'].stock_qty -= item['qty']
                         item['prod'].save()
-
-                    artist_order_items.setdefault(item['prod'].artist, []).append(item)
-
-                for artist, items in artist_order_items.items():
-                    item_summaries = ', '.join(f"{entry['prod'].title} x{entry['qty']}" for entry in items)
-                    Notification.objects.create(
-                        order=order,
-                        artist=artist,
-                        message_text=f"New Order #BK-{order.order_id}: {item_summaries}.",
-                        sender_role='Admin'
-                    )
 
                 if not buy_now_id:
                     cart_items.delete()
@@ -3186,6 +3345,7 @@ def confirm_order_received(request, order_id):
             # 2. SYNC TO SHIPMENT TABLE
             if order.shipment:
                 order.shipment.shipment_status = 'Arrived'
+                order.shipment.date_arrived = timezone.now().date()
                 order.shipment.save()
             
             # 3. SYNC TO PAYMENT TABLE (THE FIX)

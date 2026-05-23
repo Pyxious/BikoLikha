@@ -65,6 +65,19 @@
     .order-checkbox:focus {
         box-shadow: 0 0 0 3px rgba(141, 94, 74, 0.25);
     }
+    
+    .day-master-checkbox {
+        border-color: rgba(255, 255, 255, 0.5) !important;
+        background-color: transparent !important;
+    }
+    .day-master-checkbox:checked {
+        background-color: rgba(255, 255, 255, 0.25) !important;
+        border-color: #fff !important;
+    }
+    .day-master-checkbox:hover {
+        background-color: rgba(255, 255, 255, 0.1) !important;
+        border-color: #fff !important;
+    }
     #bulkActionsBar {
         position: fixed;
         bottom: 24px;
@@ -310,52 +323,28 @@
 </style>
 
 <div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
-    <div>
-        <h5 class="fw-bold mb-1" style="color:#5d3a2d;">Orders</h5>
-        <div class="text-muted small">Click any order row to view and update details.</div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="?status=All{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_group %}&group={{ current_group }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'All' %}active{% endif %}">
+            Show All ({{ all_count }})
+        </a>
+        <a href="?status=Processing{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_group %}&group={{ current_group }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'Processing' %}active{% endif %}">
+            Processing ({{ processing_count }})
+        </a>
+        <a href="?status=Shipped{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_group %}&group={{ current_group }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'Shipped' %}active{% endif %}">
+            Shipped ({{ shipped_count }})
+        </a>
+        <a href="?status=Delivered{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_group %}&group={{ current_group }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'Delivered' %}active{% endif %}">
+            Delivered ({{ delivered_count }})
+        </a>
+        <a href="?status=Cancelled{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_group %}&group={{ current_group }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'Cancelled' %}active{% endif %}">
+            Cancelled ({{ cancelled_count }})
+        </a>
     </div>
-    <div class="d-flex align-items-center gap-3 flex-wrap">
-        <div class="d-flex gap-2">
-            <a href="?status=All{% if current_sort %}&sort={{ current_sort }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'All' %}active{% endif %}">
-                Show All ({{ all_count }})
-            </a>
-            <a href="?status=Processing{% if current_sort %}&sort={{ current_sort }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'Processing' %}active{% endif %}">
-                Processing ({{ processing_count }})
-            </a>
-            <a href="?status=Shipped{% if current_sort %}&sort={{ current_sort }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'Shipped' %}active{% endif %}">
-                Shipped ({{ shipped_count }})
-            </a>
-            <a href="?status=Delivered{% if current_sort %}&sort={{ current_sort }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'Delivered' %}active{% endif %}">
-                Delivered ({{ delivered_count }})
-            </a>
-            <a href="?status=Cancelled{% if current_sort %}&sort={{ current_sort }}{% endif %}" class="filter-pill text-decoration-none {% if current_status == 'Cancelled' %}active{% endif %}">
-                Cancelled ({{ cancelled_count }})
-            </a>
-        </div>
-        
-        <form method="GET" class="orders-toolbar mb-0">
-            {% if current_status %}
-                <input type="hidden" name="status" value="{{ current_status }}">
-            {% endif %}
-            <label for="orderSort" class="small fw-bold text-muted mb-0 me-2">Sort by</label>
-            <select id="orderSort" name="sort" class="form-select orders-sort d-inline-block w-auto" onchange="this.form.submit()">
-                <option value="day_desc" {% if current_sort == 'day_desc' %}selected{% endif %}>Grouped by Day</option>
-                <option value="date_desc" {% if current_sort == 'date_desc' %}selected{% endif %}>Date, newest first</option>
-                <option value="date_asc" {% if current_sort == 'date_asc' %}selected{% endif %}>Date, oldest first</option>
-                <option value="artist_asc" {% if current_sort == 'artist_asc' %}selected{% endif %}>Artist, A-Z</option>
-                <option value="artist_desc" {% if current_sort == 'artist_desc' %}selected{% endif %}>Artist, Z-A</option>
-                <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Price, high to low</option>
-                <option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>Price, low to high</option>
-            </select>
-        </form>
-    </div>
-</div>
-
-{% if messages %}
-<div class="row mb-3">
-    <div class="col-12">
+    
+    {% if messages %}
+    <div class="flex-grow-1 mx-lg-3 my-2 my-lg-0" style="min-width: 250px;">
         {% for message in messages %}
-        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show border-0 shadow-sm px-4 py-3 {% if message.tags == 'success' %}border-success-left{% elif message.tags == 'error' or message.tags == 'danger' %}border-danger-left{% else %}border-info-left{% endif %}" role="alert" style="border-radius: 15px; font-weight: 600; color: #5d3a2d; background-color: #fcf8f6;">
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show border-0 shadow-sm px-3 py-2 mb-0 {% if message.tags == 'success' %}border-success-left{% elif message.tags == 'error' or message.tags == 'danger' %}border-danger-left{% else %}border-info-left{% endif %}" role="alert" style="border-radius: 12px; font-weight: 600; font-size: 0.85rem; color: #5d3a2d; background-color: #fcf8f6;">
             {% if message.tags == 'success' %}
             <i class="fas fa-check-circle me-2" style="color: #5f9e40;"></i>
             {% elif message.tags == 'error' or message.tags == 'danger' %}
@@ -364,12 +353,42 @@
             <i class="fas fa-info-circle me-2" style="color: #8d5e4a;"></i>
             {% endif %}
             {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="top: 50%; transform: translateY(-50%);"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="top: 50%; transform: translateY(-50%); padding: 0.5rem;"></button>
         </div>
         {% endfor %}
     </div>
+    {% endif %}
+
+    <form method="GET" class="orders-toolbar mb-0 d-flex align-items-center flex-wrap gap-3">
+        {% if current_status %}
+            <input type="hidden" name="status" value="{{ current_status }}">
+        {% endif %}
+        
+        <div class="d-flex align-items-center gap-2">
+            <label for="orderGroup" class="small fw-bold text-muted mb-0">Group by</label>
+            <select id="orderGroup" name="group" class="form-select admin-category-select d-inline-block w-auto" onchange="this.form.submit()">
+                <option value="none" {% if current_group == 'none' %}selected{% endif %}>No Grouping</option>
+                <option value="day" {% if current_group == 'day' %}selected{% endif %}>Day</option>
+                <option value="week" {% if current_group == 'week' %}selected{% endif %}>Weekly</option>
+                <option value="month" {% if current_group == 'month' %}selected{% endif %}>Monthly</option>
+            </select>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <label for="orderSort" class="small fw-bold text-muted mb-0">Sort by</label>
+            <select id="orderSort" name="sort" class="form-select admin-category-select d-inline-block w-auto" onchange="this.form.submit()">
+                <option value="date_desc" {% if current_sort == 'date_desc' %}selected{% endif %}>Date, newest first</option>
+                <option value="date_asc" {% if current_sort == 'date_asc' %}selected{% endif %}>Date, oldest first</option>
+                <option value="artist_asc" {% if current_sort == 'artist_asc' %}selected{% endif %}>Artist, A-Z</option>
+                <option value="artist_desc" {% if current_sort == 'artist_desc' %}selected{% endif %}>Artist, Z-A</option>
+                <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Price, high to low</option>
+                <option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>Price, low to high</option>
+            </select>
+        </div>
+    </form>
 </div>
-{% endif %}
+
+
 
 <!-- Bulk Actions Bar -->
 <div id="bulkActionsBar">
@@ -416,25 +435,22 @@
         </thead>
         <tbody>
             {% for order in orders %}
-            {% if current_sort == 'day_desc' %}
-                {% ifchanged order.created_at|date:"Y-m-d" %}
-                {% with order_date=order.created_at|date:"Y-m-d" %}
-                <tr class="table-light day-group-header" style="background-color: #fcf8f6 !important; border-bottom: 2px solid #e2d6d0;">
-                    <td colspan="{% if current_status != 'Delivered' and current_status != 'Cancelled' %}11{% else %}10{% endif %}" class="py-2.5 px-3">
+            {% if current_group != 'none' %}
+                {% ifchanged order.group_value %}
+                <tr class="day-group-header">
+                    <td colspan="{% if current_status != 'Delivered' and current_status != 'Cancelled' %}11{% else %}10{% endif %}" class="py-2.5 px-3" style="background-color: #8d5e4a !important; border-bottom: 2px solid #5d3a2d !important; color: white !important;">
                         <div class="d-flex align-items-center justify-content-between">
                             <div class="d-flex align-items-center gap-2">
                                 {% if current_status != 'Delivered' and current_status != 'Cancelled' %}
-                                <input type="checkbox" class="order-checkbox day-master-checkbox" data-day="{{ order_date }}" onclick="toggleDayOrders('{{ order_date }}', this, event)">
+                                <input type="checkbox" class="order-checkbox day-master-checkbox" data-day="{{ order.group_value }}" onclick="toggleDayOrders('{{ order.group_value }}', this, event)">
                                 {% endif %}
-                                <span class="fw-bold text-dark" style="font-size: 0.9rem; color: #5d3a2d !important;">
-                                    <i class="far fa-calendar-alt me-1 text-muted"></i> {{ order.created_at|date:"F d, Y" }}
+                                <span class="fw-bold text-white" style="font-size: 0.95rem;">
+                                    <i class="{{ order.group_icon }} me-1 opacity-75"></i> {{ order.group_display }}
                                 </span>
                             </div>
-                            
                         </div>
                     </td>
                 </tr>
-                {% endwith %}
                 {% endifchanged %}
             {% endif %}
             <tr class="order-row" onclick="toggleRowCheckbox(this, event);" tabindex="0"
@@ -442,7 +458,7 @@
                 {% if current_status != 'Delivered' and current_status != 'Cancelled' %}
                 <td onclick="event.stopPropagation();" style="text-align: center;">
                     {% if order.status != 'Delivered' and order.status != 'Cancelled' %}
-                    <input type="checkbox" name="selected_orders" value="{{ order.order_id }}" class="order-checkbox" data-day="{{ order.created_at|date:"Y-m-d" }}" onclick="event.stopPropagation(); updateBulkPanel();">
+                    <input type="checkbox" name="selected_orders" value="{{ order.order_id }}" class="order-checkbox" data-day="{{ order.group_value }}" onclick="event.stopPropagation(); updateBulkPanel();">
                     {% endif %}
                 </td>
                 {% endif %}
@@ -743,8 +759,8 @@
 
     window.updateBulkPanel = function () {
         const selectAllCheckbox = document.getElementById('selectAllOrders');
-        const checkedOrderBoxes = document.querySelectorAll('tbody .order-checkbox:checked');
-        const totalOrderCheckboxes = document.querySelectorAll('tbody .order-checkbox');
+        const checkedOrderBoxes = document.querySelectorAll('tbody .order-checkbox:checked:not(.day-master-checkbox)');
+        const totalOrderCheckboxes = document.querySelectorAll('tbody .order-checkbox:not(.day-master-checkbox)');
         const bulkBar = document.getElementById('bulkActionsBar');
         const countSpan = document.getElementById('selectedCount');
 
@@ -763,7 +779,7 @@
     };
 
     window.submitBulkAction = function (actionName) {
-        const checkedBoxes = document.querySelectorAll('tbody .order-checkbox:checked');
+        const checkedBoxes = document.querySelectorAll('tbody .order-checkbox:checked:not(.day-master-checkbox)');
         if (checkedBoxes.length === 0) {
             alert("Please select at least one order.");
             return;
@@ -810,7 +826,7 @@
     };
 
     window.executeBulkActionConfirm = function (actionName) {
-        const checkedBoxes = document.querySelectorAll('tbody .order-checkbox:checked');
+        const checkedBoxes = document.querySelectorAll('tbody .order-checkbox:checked:not(.day-master-checkbox)');
         const hiddenForm = document.getElementById('hiddenBulkForm');
         const actionInput = document.getElementById('hiddenBulkAction');
         const container = document.getElementById('hiddenBulkOrdersContainer');
@@ -840,7 +856,7 @@
     };
 
     window.executeBulkCancel = function () {
-        const checkedBoxes = document.querySelectorAll('tbody .order-checkbox:checked');
+        const checkedBoxes = document.querySelectorAll('tbody .order-checkbox:checked:not(.day-master-checkbox)');
         const hiddenForm = document.getElementById('hiddenBulkForm');
         const actionInput = document.getElementById('hiddenBulkAction');
         const container = document.getElementById('hiddenBulkOrdersContainer');

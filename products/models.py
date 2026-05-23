@@ -43,7 +43,6 @@ class Artist(models.Model):
 class Address(models.Model):
     address_id = models.AutoField(primary_key=True, db_column='ADDRESS_ID')
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, db_column='USER_ID', null=True)
-    address_type = models.CharField(max_length=50, db_column='ADDRESS_TYPE', null=True)
     phone_num = models.CharField(max_length=20, db_column='ADDRESS_PHONE_NUM', null=True)
     house_num = models.CharField(max_length=20, db_column='ADDRESS_HOUSE_NUM', null=True)
     street = models.CharField(max_length=100, db_column='ADDRESS_STREET', null=True)
@@ -116,7 +115,6 @@ class SupplyInventory(models.Model):
 
 class ArtistApplication(models.Model):
     application_id = models.AutoField(primary_key=True, db_column='APPLICATION_ID')
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, db_column='USER_ID', null=True, blank=True)
     applicant_name = models.CharField(max_length=255, db_column='APPLICANT_NAME', null=True, blank=True)
     applicant_email = models.EmailField(db_column='APPLICANT_EMAIL', null=True, blank=True)
     applicant_phone = models.CharField(max_length=20, db_column='APPLICANT_PHONE', null=True, blank=True)
@@ -141,16 +139,12 @@ class ArtistApplication(models.Model):
     def applicant_display_name(self):
         if self.applicant_name:
             return self.applicant_name
-        if self.user:
-            return self.user.get_full_name() or self.user.username
         return 'Guest applicant'
 
     @property
     def applicant_display_email(self):
         if self.applicant_email:
             return self.applicant_email
-        if self.user:
-            return self.user.email
         return ''
 
 class ArtistApplicationProduct(models.Model):
@@ -206,6 +200,7 @@ class Shipment(models.Model):
     shipment_id = models.AutoField(primary_key=True, db_column='SHIPMENT_ID')
     address = models.ForeignKey(Address, on_delete=models.SET_NULL, null=True, db_column='ADDRESS_ID')
     shipment_date = models.DateField(null=True, blank=True, db_column='SHIPMENT_DATE')
+    date_arrived = models.DateField(null=True, blank=True, db_column='DATE_ARRIVED')
     shipment_company = models.CharField(max_length=100, null=True, blank=True, db_column='SHIPMENT_COMPANY', default="Bicol Express Courier")
     shipment_status = models.CharField(max_length=50, db_column='SHIPMENT_STATUS', default='Pending')
 

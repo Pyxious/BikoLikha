@@ -62,7 +62,7 @@
         width: 100%;
     }
 
-    /* --- Application List Styles --- */
+/* DELETED */
     .received-shell {
         margin-top: 38px;
         border: 1px solid #eadfd8;
@@ -170,22 +170,17 @@
     .toggle-btn.active { background: var(--header-green); border-color: #8d5e4a; color: #5d3a2d; }
 </style>
 
+
 <div class="row g-4 mb-5">
-    <div class="col-md-4">
-        <a href="{% url 'manage_artists' %}" class="management-card shadow-sm">
-            <i class="fas fa-palette"></i>
-            <h4>Artists</h4>
-            <p class="small text-muted mb-0">Edit artist profiles</p>
-        </a>
-    </div>
-    <div class="col-md-4">
+
+    <div class="col-md-6">
         <a href="{% url 'manage_accounts' %}" class="management-card shadow-sm">
             <i class="fas fa-user-gear"></i>
             <h4>Users</h4>
             <p class="small text-muted mb-0">Manage customer accounts</p>
         </a>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-6">
         <a href="{% url 'manage_admins' %}" class="management-card shadow-sm">
             <i class="fas fa-user-shield"></i>
             <h4>Admins</h4>
@@ -275,52 +270,6 @@
     </div>
 </div>
 
-<div class="received-shell" id="artist-applications">
-    <div class="received-head text-start">
-        <div class="received-head-row">
-            <div>
-                <div class="received-title">Received Artist Applications</div>
-                <p class="received-copy">Latest artist requests submitted by customers, including how many products they want reviewed.</p>
-            </div>
-            <div class="received-filter-tabs">
-                <a href="?{% if application_querystring %}{{ application_querystring }}&{% endif %}application_status=Pending#artist-applications" class="received-filter-tab {% if artist_application_status == 'Pending' %}active{% endif %}">Pending {{ artist_application_counts.Pending }}</a>
-                <a href="?{% if application_querystring %}{{ application_querystring }}&{% endif %}application_status=Approved#artist-applications" class="received-filter-tab {% if artist_application_status == 'Approved' %}active{% endif %}">Approved {{ artist_application_counts.Approved }}</a>
-                <a href="?{% if application_querystring %}{{ application_querystring }}&{% endif %}application_status=Rejected#artist-applications" class="received-filter-tab {% if artist_application_status == 'Rejected' %}active{% endif %}">Rejected {{ artist_application_counts.Rejected }}</a>
-            </div>
-        </div>
-    </div>
-    {% if recent_artist_applications %}
-    <div class="received-list">
-        {% for application in recent_artist_applications %}
-        <div class="received-item" data-bs-toggle="modal" data-bs-target="#applicationModal{{ application.application_id }}">
-            <div class="text-start">
-                <div class="received-label">Applicant</div>
-                <div class="received-value">{{ application.applicant_display_name }}</div>
-                <div class="received-sub">{{ application.applicant_display_email|default:"No email" }}</div>
-            </div>
-            <div class="text-start">
-                <div class="received-label">Artist Request</div>
-                <div class="received-value">{{ application.artist_name }}</div>
-                <div class="received-sub">{{ application.products.count }} product{{ application.products.count|pluralize }} submitted</div>
-            </div>
-            <div class="text-start">
-                <div class="received-label">Submitted</div>
-                <div class="received-value">{{ application.date_submitted|date:"F d, Y" }}</div>
-                <div class="received-sub">{{ application.date_submitted|date:"h:i A" }}</div>
-            </div>
-            <div class="d-flex flex-column align-items-start align-items-lg-end gap-2">
-                <span class="received-pill {{ application.application_status|lower }}">{{ application.application_status }}</span>
-                <span class="received-link">Review application</span>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-    {% else %}
-    <div class="received-empty text-start">
-        No artist applications have been submitted yet.
-    </div>
-    {% endif %}
-</div>
 
 <!-- SCRIPTS (LINTER FRIENDLY) -->
 <script>
@@ -379,94 +328,5 @@
     });
 </script>
 
-<!-- MODALS -->
-{% for application in recent_artist_applications %}
-<div class="modal fade" id="applicationModal{{ application.application_id }}" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow-lg application-modal-shell">
-            <div class="application-modal-head">
-                <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap text-start">
-                    <div class="application-artist-avatar">
-                        {% if application.artist_image_url %}
-                            <img src="{{ application.artist_image_url }}" alt="{{ application.artist_name }}">
-                        {% else %}
-                            <i class="fas fa-user fa-2x"></i>
-                        {% endif %}
-                    </div>
-                    <div>
-                        <div class="received-label mb-1">Artist Application #{{ application.application_id }}</div>
-                        <h3 class="application-artist-name">{{ application.artist_name }}</h3>
-                        <div class="application-meta">Submitted by {{ application.applicant_display_name }} • {{ application.applicant_display_email|default:"No email" }}</div>
-                    </div>
-                    <span class="received-pill {{ application.application_status|lower }}">{{ application.application_status }}</span>
-                </div>
-            </div>
 
-            <div class="application-modal-grid">
-                <div class="application-panel text-start">
-                    <div class="application-panel-title">Products</div>
-                    <table class="application-product-table">
-                        <thead>
-                            <tr><th>Photo</th><th>Products</th><th>Category</th><th>Price</th><th>Stock</th></tr>
-                        </thead>
-                        <tbody>
-                            {% for product in application.existing_category_products %}
-                            <tr>
-                                <td><div class="application-product-photo">{% if product.preview_image_url %}<img src="{{ product.preview_image_url }}">{% else %}<i class="fas fa-image"></i>{% endif %}</div></td>
-                                <td>{{ product.product_name }}</td>
-                                <td>{{ product.category.category_name }}</td>
-                                <td>₱{{ product.product_price|floatformat:2 }}</td>
-                                <td>{{ product.product_stock_qty }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="application-panel text-start">
-                    <div class="application-panel-title">Application Details</div>
-                    <div class="mb-3">
-                        <div class="received-label">Artist Photo</div>
-                        <div class="application-artist-avatar">
-                            {% if application.artist_image_url %}
-                                <img src="{{ application.artist_image_url }}" alt="{{ application.artist_name }}">
-                            {% else %}
-                                <i class="fas fa-user fa-2x"></i>
-                            {% endif %}
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <div class="received-label">Applicant Account</div>
-                        <div class="received-value">{{ application.applicant_display_name }}</div>
-                        <div class="received-sub">{{ application.applicant_display_email|default:"No email" }}</div>
-                    </div>
-                    <div class="mb-3">
-                        <div class="received-label">Submitted</div>
-                        <div class="received-value">{{ application.date_submitted|date:"F d, Y" }}</div>
-                        <div class="received-sub">{{ application.date_submitted|date:"h:i A" }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal-footer border-0 px-4 pb-4 pt-3 justify-content-between">
-                <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">Close</button>
-                <div class="d-flex gap-2">
-                    {% if application.application_status == 'Pending' %}
-                    <form method="POST">
-                        {% csrf_token %}
-                        <input type="hidden" name="application_id" value="{{ application.application_id }}">
-                        <button type="submit" name="reject_artist_application" class="btn btn-outline-danger rounded-pill px-4 fw-bold">Reject</button>
-                    </form>
-                    <form method="POST">
-                        {% csrf_token %}
-                        <input type="hidden" name="application_id" value="{{ application.application_id }}">
-                        <button type="submit" name="approve_artist_application" class="btn rounded-pill px-4 fw-bold text-white" style="background:#5f9e40;">Approve</button>
-                    </form>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-{% endfor %}
 {% endblock %}

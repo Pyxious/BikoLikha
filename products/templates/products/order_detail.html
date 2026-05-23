@@ -52,21 +52,29 @@
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
-    .status-pill.processing, .status-pill.to-pay {
+    .status-pill.processing {
+        background: #fff9e6;
+        color: #b38f00;
+        border: 1px solid #fcebb6;
+     }
+    .status-pill.to-pay {
         background: #eef5ff;
         color: #1f78d1;
-    }
+     }
     .status-pill.shipped {
-        background: #edf8f0;
-        color: #3f8f54;
+        background: #f3e5ff;
+        color: #9c27b0;
+        border: 1px solid #ebccff;
     }
     .status-pill.delivered {
-        background: #e9fcd9;
-        color: #4f8e34;
+        background: #eff7e9;
+        color: #6a9d4a;
+        border: 1px solid #d4e8c4;
     }
     .status-pill.cancelled {
-        background: #fff2ed;
-        color: #b5533f;
+        background: #fdf0f0;
+        color: #d35e5e;
+        border: 1px solid #f9d7d7;
     }
     .detail-content {
         padding: 32px 34px 36px;
@@ -499,19 +507,7 @@
                         <div>
                             <div class="artist-group-name">{{ group.artist.artist_name }}</div>
                             <div class="artist-group-meta">{{ group.item_count }} item{{ group.item_count|pluralize }} by this artist</div>
-                            <div class="artist-group-meta">Items subtotal: &#8369;{{ group.subtotal|floatformat:2 }} &middot; Shipping: &#8369;{{ group.shipping_fee|floatformat:2 }}</div>
-                        </div>
-                        <div class="artist-group-status {{ group.status|lower|slugify }}">
-                            {{ group.status }}
-                            {% if group.status == 'Processing' %}
-                                <i class="fas fa-brush"></i>
-                            {% elif group.status == 'Shipped' %}
-                                <i class="fas fa-truck"></i>
-                            {% elif group.status == 'Delivered' %}
-                                <i class="fas fa-check"></i>
-                            {% elif group.status == 'Cancelled' %}
-                                <i class="fas fa-xmark"></i>
-                            {% endif %}
+                            <div class="artist-group-meta">Items subtotal: &#8369;{{ group.subtotal|floatformat:2 }}</div>
                         </div>
                     </div>
 

@@ -115,11 +115,133 @@
         height: 100%;
         object-fit: cover;
     }
+
+    /* --- Application List Styles --- */
+    .received-shell {
+        margin-top: 38px;
+        border: 1px solid #eadfd8;
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 12px 28px rgba(93, 58, 45, 0.05);
+        overflow: hidden;
+    }
+    .received-head {
+        padding: 18px 22px;
+        border-bottom: 1px solid #f0e7e2;
+        background: #fcfaf8;
+    }
+    .received-head-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .received-title {
+        color: var(--sidebar-brown);
+        font-weight: 800;
+        font-size: 1rem;
+        margin-bottom: 4px;
+    }
+    .received-copy {
+        color: #8f7c72;
+        font-size: 0.85rem;
+        margin: 0;
+    }
+    .received-list {
+        padding: 10px 22px 18px;
+    }
+    .received-item {
+        display: grid;
+        grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) auto auto;
+        gap: 16px;
+        align-items: center;
+        padding: 16px 0;
+        border-bottom: 1px solid #f5efeb;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+    .received-item:hover {
+        background: #fffcfa;
+    }
+    .received-item:last-child {
+        border-bottom: none;
+    }
+    .received-label {
+        color: #b19789;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+    }
+    .received-value {
+        color: #5d3a2d;
+        font-weight: 700;
+    }
+    .received-sub {
+        color: #8f7c72;
+        font-size: 0.82rem;
+    }
+    .received-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        background: #eef5ff;
+        color: #1f78d1;
+    }
+    .received-pill.approved { background: #e9fcd9; color: #4f8e34; }
+    .received-pill.rejected { background: #fff2ed; color: #b5533f; }
+    .received-filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .received-filter-tab { border: 1.5px solid #8d5e4a; color: #8d5e4a; background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; text-decoration: none; }
+    .received-filter-tab:hover { background: #fffaf7; color: #5d3a2d; }
+    .received-filter-tab.active { background: #e9fcd9; color: #5d3a2d; }
+    .received-link { color: var(--sidebar-brown); font-size: 0.8rem; font-weight: 800; text-decoration: none; }
+    .received-link:hover { text-decoration: underline; }
+    .received-empty { padding: 28px 22px; color: #8f7c72; font-size: 0.9rem; }
+    
+    .application-modal-shell { border-radius: 24px; overflow: hidden; }
+    .application-modal-head { padding: 22px 26px; border-bottom: 1px solid #f0e7e2; background: linear-gradient(135deg, #fffaf7, #f4efe9); }
+    .application-modal-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; padding: 24px 26px 0; }
+    .application-panel { border: 1px solid #eadfd8; border-radius: 20px; background: #fffaf7; padding: 18px; }
+    .application-panel-title { color: #5d3a2d; font-size: 0.82rem; font-weight: 800; text-transform: uppercase; margin-bottom: 14px; }
+    .application-artist-name { color: #5d3a2d; font-size: 1.35rem; font-weight: 900; margin: 0; }
+    .application-meta { color: #8f7c72; font-size: 0.84rem; margin-top: 6px; }
+    .application-artist-avatar { width: 82px; height: 82px; border-radius: 22px; border: 2px solid #8d5e4a; background: #e9fcd9; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #8d5e4a; flex-shrink: 0; }
+    .application-artist-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .application-product-table { width: 100%; border-collapse: collapse; }
+    .application-product-table th, .application-product-table td { padding: 10px 12px; border-bottom: 1px solid #f0e7e2; text-align: left; }
+    .application-product-photo { width: 62px; height: 62px; border-radius: 14px; overflow: hidden; border: 2px solid #d8c1b6; background: #f6efe9; }
+    .application-product-photo img { width: 100%; height: 100%; object-fit: cover; }
+    
+    .toggle-btn { background: white; border: 1.5px solid #8d5e4a; color: #8d5e4a; border-radius: 10px; padding: 8px 25px; font-weight: 700; font-size: 0.9rem; transition: 0.2s; }
+    .toggle-btn.active { background: var(--header-green); border-color: #8d5e4a; color: #5d3a2d; }
 </style>
 
-<div class="mb-4">
-    <h2 class="fw-bold mb-0" style="color: var(--text-brown);">Artist Directory</h2>
-    <p class="text-muted small">Update artist credentials and manage regional data.</p>
+<div class="mb-5 d-flex justify-content-between align-items-center gap-3 flex-wrap" style="background: linear-gradient(135deg, #fffaf7 0%, #f4efe9 100%); border: 1px solid #eadfd8; border-radius: 16px; padding: 20px;">
+    <div>
+        <h2 class="mb-0" style="color: #5d3a2d; font-weight: 900; letter-spacing: -0.5px;">Artist Directory</h2>
+    </div>
+    
+    <form method="GET" class="d-flex align-items-center gap-2 flex-wrap">
+        <input type="text" name="q" class="form-control form-control-sm px-3" placeholder="Search artists..." value="{{ request.GET.q|default:'' }}" style="border-radius: 8px; border: 1.5px solid #8d5e4a; width: auto; min-width: 220px; margin-bottom: 0;">
+        <select name="sort" class="form-select form-select-sm px-3" onchange="this.form.submit()" style="border-radius: 8px; color: #5d3a2d; font-weight: 700; border: 1.5px solid #8d5e4a; width: auto; margin-bottom: 0;">
+            <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Name (A-Z)</option>
+            <option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>Name (Z-A)</option>
+            <option value="sales_desc" {% if sort == 'sales_desc' %}selected{% endif %}>Highest Sales</option>
+            <option value="sales_asc" {% if sort == 'sales_asc' %}selected{% endif %}>Lowest Sales</option>
+        </select>
+        <button type="submit" class="btn btn-sm px-3" style="background: #8d5e4a; color: white; border-radius: 8px; font-weight: bold;"><i class="fas fa-search"></i></button>
+        {% if request.GET.q %}
+            <a href="?" class="btn btn-sm btn-outline-secondary px-3 d-flex align-items-center" style="border-radius: 8px; font-weight: bold;">Clear</a>
+        {% endif %}
+    </form>
 </div>
 
 {% if messages %}
@@ -138,7 +260,7 @@
                 <th class="ps-4 py-3">Artist</th>
                 <th>Contact</th>
                 <th>Municipality</th>
-                <th>Zip Code</th>
+                <th>Sales</th>
                 <th class="text-center">Actions</th>
             </tr>
         </thead>
@@ -171,7 +293,7 @@
                     <span class="text-muted small">-</span>
                     {% endif %}
                 </td>
-                <td class="text-muted small">{{ artist.artist_zipcode|default:"-" }}</td>
+                <td class="fw-bold" style="color: #5d3a2d;">₱{{ artist.total_sales|default:"0"|floatformat:2 }}</td>
                 <td class="text-center">
                     <div class="d-flex justify-content-center gap-2">
                         <!-- EDIT BUTTON -->
@@ -323,6 +445,53 @@
     </table>
 </div>
 
+<div class="received-shell" id="artist-applications">
+    <div class="received-head text-start">
+        <div class="received-head-row">
+            <div>
+                <div class="received-title">Received Artist Applications</div>
+                <p class="received-copy">Latest artist requests submitted by customers, including how many products they want reviewed.</p>
+            </div>
+            <div class="received-filter-tabs">
+                <a href="?{% if application_querystring %}{{ application_querystring }}&{% endif %}application_status=Pending#artist-applications" class="received-filter-tab {% if artist_application_status == 'Pending' %}active{% endif %}">Pending {{ artist_application_counts.Pending }}</a>
+                <a href="?{% if application_querystring %}{{ application_querystring }}&{% endif %}application_status=Approved#artist-applications" class="received-filter-tab {% if artist_application_status == 'Approved' %}active{% endif %}">Approved {{ artist_application_counts.Approved }}</a>
+                <a href="?{% if application_querystring %}{{ application_querystring }}&{% endif %}application_status=Rejected#artist-applications" class="received-filter-tab {% if artist_application_status == 'Rejected' %}active{% endif %}">Rejected {{ artist_application_counts.Rejected }}</a>
+            </div>
+        </div>
+    </div>
+    {% if recent_artist_applications %}
+    <div class="received-list">
+        {% for application in recent_artist_applications %}
+        <div class="received-item" data-bs-toggle="modal" data-bs-target="#applicationModal{{ application.application_id }}">
+            <div class="text-start">
+                <div class="received-label">Applicant</div>
+                <div class="received-value">{{ application.applicant_display_name }}</div>
+                <div class="received-sub">{{ application.applicant_display_email|default:"No email" }}</div>
+            </div>
+            <div class="text-start">
+                <div class="received-label">Artist Request</div>
+                <div class="received-value">{{ application.artist_name }}</div>
+                <div class="received-sub">{{ application.products.count }} product{{ application.products.count|pluralize }} submitted</div>
+            </div>
+            <div class="text-start">
+                <div class="received-label">Submitted</div>
+                <div class="received-value">{{ application.date_submitted|date:"F d, Y" }}</div>
+                <div class="received-sub">{{ application.date_submitted|date:"h:i A" }}</div>
+            </div>
+            <div class="d-flex flex-column align-items-start align-items-lg-end gap-2">
+                <span class="received-pill {{ application.application_status|lower }}">{{ application.application_status }}</span>
+                <span class="received-link">Review application</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="received-empty text-start">
+        No artist applications have been submitted yet.
+    </div>
+    {% endif %}
+</div>
+
 <script>
     // Bicol Location JSON
     const locations = {
@@ -364,4 +533,142 @@
         reader.readAsDataURL(input.files[0]);
     }
 </script>
+<!-- MODALS -->
+{% for application in recent_artist_applications %}
+<div class="modal fade" id="applicationModal{{ application.application_id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg application-modal-shell">
+            <form method="POST" style="margin: 0; display: contents;">
+                {% csrf_token %}
+                <input type="hidden" name="application_id" value="{{ application.application_id }}">
+
+                <div class="application-modal-head">
+                    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap text-start">
+                        <div class="application-artist-avatar">
+                            {% if application.artist_image_url %}
+                                <img src="{{ application.artist_image_url }}" alt="{{ application.artist_name }}">
+                            {% else %}
+                                <i class="fas fa-user fa-2x"></i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div class="received-label mb-1">Artist Application #{{ application.application_id }}</div>
+                            <h3 class="application-artist-name">{{ application.artist_name }}</h3>
+                            <div class="application-meta">Submitted by {{ application.applicant_display_name }} • {{ application.applicant_display_email|default:"No email" }}</div>
+                        </div>
+                        <span class="received-pill {{ application.application_status|lower }}">{{ application.application_status }}</span>
+                    </div>
+                </div>
+
+                <div class="application-modal-grid">
+                    <div class="application-panel text-start">
+                        <div class="application-panel-title">Products</div>
+                        <table class="application-product-table">
+                            <thead>
+                                <tr><th>Photo</th><th>Products</th><th>Category</th><th>Price</th><th>Stock</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for product in application.existing_category_products %}
+                                <tr>
+                                    <td><div class="application-product-photo">{% if product.preview_image_url %}<img src="{{ product.preview_image_url }}">{% else %}<i class="fas fa-image"></i>{% endif %}</div></td>
+                                    <td>{{ product.product_name }}</td>
+                                    <td>
+                                        {% if application.application_status == 'Pending' %}
+                                        <select name="prod_category_{{ product.application_product_id }}" class="form-select form-select-sm admin-category-select">
+                                            {% for cat in categories %}
+                                            <option value="{{ cat.category_id }}" {% if cat.category_id == product.category.category_id %}selected{% endif %}>{{ cat.category_name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        {% else %}
+                                        {{ product.category.category_name }}
+                                        {% endif %}
+                                    </td>
+                                    <td>₱{{ product.product_price|floatformat:2 }}</td>
+                                    <td>
+                                        {% if application.application_status == 'Pending' %}
+                                        <div class="stock-adjust-group">
+                                            <button class="btn-stock-control btn-stock-minus" type="button">&minus;</button>
+                                            <input type="number" name="prod_stock_{{ product.application_product_id }}" value="{{ product.product_stock_qty }}" class="prod-stock-input" min="0">
+                                            <button class="btn-stock-control btn-stock-plus" type="button">&plus;</button>
+                                        </div>
+                                        {% else %}
+                                        {{ product.product_stock_qty }}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+
+                                {% for product in application.requested_category_products %}
+                                <tr>
+                                    <td><div class="application-product-photo">{% if product.preview_image_url %}<img src="{{ product.preview_image_url }}">{% else %}<i class="fas fa-image"></i>{% endif %}</div></td>
+                                    <td>{{ product.product_name }}</td>
+                                    <td>
+                                        {% if application.application_status == 'Pending' %}
+                                        <select name="prod_category_{{ product.application_product_id }}" class="form-select form-select-sm admin-category-select">
+                                            <option value="requested:{{ product.requested_category }}" selected>New: {{ product.requested_category }}</option>
+                                            {% for cat in categories %}
+                                            <option value="{{ cat.category_id }}">{{ cat.category_name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        {% else %}
+                                        {{ product.requested_category }} <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">New</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>₱{{ product.product_price|floatformat:2 }}</td>
+                                    <td>
+                                        {% if application.application_status == 'Pending' %}
+                                        <div class="stock-adjust-group">
+                                            <button class="btn-stock-control btn-stock-minus" type="button">&minus;</button>
+                                            <input type="number" name="prod_stock_{{ product.application_product_id }}" value="{{ product.product_stock_qty }}" class="prod-stock-input" min="0">
+                                            <button class="btn-stock-control btn-stock-plus" type="button">&plus;</button>
+                                        </div>
+                                        {% else %}
+                                        {{ product.product_stock_qty }}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="application-panel text-start">
+                        <div class="application-panel-title">Application Details</div>
+                        <div class="mb-3">
+                            <div class="received-label">Artist Photo</div>
+                            <div class="application-artist-avatar">
+                                {% if application.artist_image_url %}
+                                    <img src="{{ application.artist_image_url }}" alt="{{ application.artist_name }}">
+                                {% else %}
+                                    <i class="fas fa-user fa-2x"></i>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="received-label">Applicant Account</div>
+                            <div class="received-value">{{ application.applicant_display_name }}</div>
+                            <div class="received-sub">{{ application.applicant_display_email|default:"No email" }}</div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="received-label">Submitted</div>
+                            <div class="received-value">{{ application.date_submitted|date:"F d, Y" }}</div>
+                            <div class="received-sub">{{ application.date_submitted|date:"h:i A" }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-0 px-4 pb-4 pt-3 justify-content-between">
+                    <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                    <div class="d-flex gap-2">
+                        {% if application.application_status == 'Pending' %}
+                        <button type="submit" name="reject_artist_application" class="btn btn-reject rounded-pill px-4 fw-bold">Reject</button>
+                        <button type="submit" name="approve_artist_application" class="btn btn-approve rounded-pill px-4 fw-bold text-white">Approve</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
 {% endblock %}

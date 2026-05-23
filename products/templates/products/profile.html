@@ -357,25 +357,33 @@
         text-transform: uppercase;
     }
 
-    .order-status-pill.processing,
+    .order-status-pill.processing {
+        background: #fff9e6;
+        color: #b38f00;
+        border: 1px solid #fcebb6;
+    }
+
     .order-status-pill.to-pay {
         background: #eef5ff;
         color: #1f78d1;
     }
 
     .order-status-pill.shipped {
-        background: #edf8f0;
-        color: #3f8f54;
+        background: #f3e5ff;
+        color: #9c27b0;
+        border: 1px solid #ebccff;
     }
 
     .order-status-pill.delivered {
-        background: #e9fcd9;
-        color: #4f8e34;
+        background: #eff7e9;
+        color: #6a9d4a;
+        border: 1px solid #d4e8c4;
     }
 
     .order-status-pill.cancelled {
-        background: #fff2ed;
-        color: #b5533f;
+        background: #fdf0f0;
+        color: #d35e5e;
+        border: 1px solid #f9d7d7;
     }
 
     .order-status-note {
@@ -916,9 +924,10 @@
 
     .order-actions-column {
         display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 10px;
+        flex-direction: row;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
     }
 
     .order-btn {
@@ -1412,6 +1421,7 @@
         }
 
         .order-actions-column {
+            flex-direction: column;
             align-items: stretch;
         }
 
@@ -1595,7 +1605,7 @@
                             <div class="small">
                                 <div class="fw-bold mb-1" style="color: #333;">{{ user.get_full_name }} | {{ addr.phone_num }}</div>
 
-                                <div class="text-muted mb-2">{{ addr.street }}, {{ addr.brgy }}<br>{{ addr.municipality }}, {{ addr.zipcode }}</div>
+                                <div class="text-muted mb-2">{{ addr.house_num }} {{ addr.street }}, {{ addr.brgy }}<br>{{ addr.municipality }}, {{ addr.zipcode }}</div>
 
                                 {% if addr.is_default %}<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Default</span>{% endif %}
 
@@ -1729,7 +1739,7 @@
                             <div class="order-label">Order #BK-{{ order.order_id }}</div>
                             <div class="order-id-text">{{ order.artist_group_count }} artist group{{ order.artist_group_count|pluralize }}</div>
                             <div class="order-title-text">{{ order.item_count }} item{{ order.item_count|pluralize }}</div>
-                            <div class="order-meta-line fw-bold" style="color:#8d5e4a;">&#8369;{{ order.total_amount }}</div>
+                            <div class="order-meta-line fw-bold" style="color:#8d5e4a;">&#8369;{{ order.total_amount }} <span class="text-muted fw-normal" style="font-size: 0.8rem;">(incl. &#8369;{{ order.delivery_fee|floatformat:2 }} shipping)</span></div>
                             <div class="order-meta-line">
                                 {% if order.order_date %}
                                 {{ order.order_date|date:"F d, Y h:i A" }}
@@ -1737,6 +1747,18 @@
                                 Date unavailable
                                 {% endif %}
                             </div>
+                        </div>
+                        <div class="order-status-pill {{ order.status|lower|slugify }}">
+                            {{ order.status }}
+                            {% if order.status == 'Processing' or order.status == 'To Pay' %}
+                            <i class="fas fa-brush"></i>
+                            {% elif order.status == 'Shipped' %}
+                            <i class="fas fa-truck"></i>
+                            {% elif order.status == 'Delivered' %}
+                            <i class="fas fa-check"></i>
+                            {% elif order.status == 'Cancelled' %}
+                            <i class="fas fa-xmark"></i>
+                            {% endif %}
                         </div>
                     </div>
 
@@ -1747,19 +1769,7 @@
                                 <div>
                                     <div class="artist-order-name">{{ group.artist.artist_name }}</div>
                                     <div class="artist-order-meta">{{ group.item_count }} item{{ group.item_count|pluralize }} · Products by this artist</div>
-                                    <div class="artist-order-meta">Items subtotal: &#8369;{{ group.subtotal|floatformat:2 }} · Shipping: &#8369;{{ group.shipping_fee|floatformat:2 }}</div>
-                                </div>
-                                <div class="artist-order-status {{ group.status|lower|slugify }}">
-                                    {{ group.status }}
-                                    {% if group.status == 'Processing' %}
-                                    <i class="fas fa-brush"></i>
-                                    {% elif group.status == 'Shipped' %}
-                                    <i class="fas fa-truck"></i>
-                                    {% elif group.status == 'Delivered' %}
-                                    <i class="fas fa-check"></i>
-                                    {% elif group.status == 'Cancelled' %}
-                                    <i class="fas fa-xmark"></i>
-                                    {% endif %}
+                                    <div class="artist-order-meta">Items subtotal: &#8369;{{ group.subtotal|floatformat:2 }}</div>
                                 </div>
                             </div>
 
@@ -1778,8 +1788,6 @@
                                 </div>
 
                                 <div class="artist-order-actions">
-                                    <a href="{% url 'order_detail' order.order_id %}"
-                                        class="order-btn order-btn-primary">View Details</a>
                                     {% if group.has_unrated_items %}
                                     {% if group.item_count == 1 and group.first_unrated_item %}
                                     <button class="order-btn order-btn-secondary" data-bs-toggle="modal"
@@ -1805,6 +1813,7 @@
                             data-bs-target="#cancelOrderModal{{ order.order_id }}">Cancel Entire Order</button>
                         {% endif %}
                         {% endif %}
+                        <a href="{% url 'order_detail' order.order_id %}" class="order-btn order-btn-primary">View Details</a>
                     </div>
                 </div>
                 {% empty %}
@@ -1920,8 +1929,14 @@
                                             value="{{ user.last_name }}" readonly></div>
                                 </div>
                             </div>
-                            <div class="del-input-group"><label>House number, street, etc.</label><input type="text"
-                                    name="st_name" required></div>
+                            <div class="row g-2">
+                                <div class="col-5">
+                                    <div class="del-input-group"><label>House / Unit No.</label><input type="text" name="house_num" required></div>
+                                </div>
+                                <div class="col-7">
+                                    <div class="del-input-group"><label>Street</label><input type="text" name="st_name" required></div>
+                                </div>
+                            </div>
                             <div class="del-input-group"><label>Barangay</label><input type="text" name="brgy" required>
                             </div>
                             <div class="row g-2">
@@ -1979,8 +1994,14 @@
                                             value="{{ user.last_name }}" readonly></div>
                                 </div>
                             </div>
-                            <div class="del-input-group"><label>House number, street, etc.</label><input type="text"
-                                    name="st_name" value="{{ addr.street }}"></div>
+                            <div class="row g-2">
+                                <div class="col-5">
+                                    <div class="del-input-group"><label>House / Unit No.</label><input type="text" name="house_num" value="{{ addr.house_num|default:'' }}"></div>
+                                </div>
+                                <div class="col-7">
+                                    <div class="del-input-group"><label>Street</label><input type="text" name="st_name" value="{{ addr.street|default:'' }}"></div>
+                                </div>
+                            </div>
                             <div class="del-input-group"><label>Barangay</label><input type="text" name="brgy"
                                     value="{{ addr.brgy }}"></div>
                             <div class="row g-2">
