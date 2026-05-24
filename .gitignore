@@ -8,7 +8,7 @@ env/
 
 # Django
 db.sqlite3
-media/
+# media/ - Commented out for school project to include images
 staticfiles/
 .env
 
