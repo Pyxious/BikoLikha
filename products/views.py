@@ -471,7 +471,6 @@ def _create_artist_application_from_post(request, artist_name):
         raise ValueError("Please add at least one product to your application.")
 
     application = ArtistApplication.objects.create(
-        user=applicant_user,
         applicant_name=applicant_name,
         applicant_email=applicant_email,
         applicant_phone=applicant_phone,
@@ -558,8 +557,10 @@ def _approve_artist_application(application):
 
     with transaction.atomic():
         applicant_address = None
-        if application.user:
-            applicant_address = Address.objects.filter(user=application.user, is_default=True).first() or Address.objects.filter(user=application.user).first()
+        if application.applicant_email:
+            matching_user = User.objects.filter(email=application.applicant_email).first()
+            if matching_user:
+                applicant_address = Address.objects.filter(user=matching_user, is_default=True).first() or Address.objects.filter(user=matching_user).first()
 
         artist = Artist.objects.create(
             artist_name=application.artist_name,
