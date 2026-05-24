@@ -53,43 +53,43 @@
 </div>
 
 <!-- 2. BIWEEKLY ARTIST SALES REPORT -->
-<div class="p-4 bg-white shadow-sm mb-4" style="border-radius: 15px; border: 1px solid #eee;">
+<div class="p-4 shadow-sm mb-4" style="background: linear-gradient(135deg, #fffaf7 0%, #f4efe9 100%); border: 1px solid #eadfd8; border-radius: 16px;">
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div>
-            <h6></i>Biweekly Artist Sales</h6>
-            <div class="payout-note">
-                {{ month_label }} {{ selected_year }} &middot; {{ report_start|date:"M d" }} to {{ report_end|date:"M d" }}.
+            <h2 class="mb-1" style="color: #5d3a2d; font-weight: 900; letter-spacing: -0.5px;">Biweekly Artist Sales</h2>
+            <div class="payout-note fw-bold" style="color: #8f7c72; font-size: 0.85rem;">
+                {{ month_label }} {{ selected_year }} &middot; {{ report_start|date:"M d" }} to {{ report_end|date:"M d" }}.<br>
                 Product sales only; cancelled orders and shipping fees are excluded.
             </div>
         </div>
         <form method="GET" class="d-flex flex-wrap align-items-end gap-2">
             <div>
-                <div class="report-filter-label">Month</div>
-                <select name="month" class="form-select form-select-sm">
+                <div class="report-filter-label" style="color: #5d3a2d;">Month</div>
+                <select name="month" class="form-select form-select-sm px-3" style="border-radius: 8px; color: #5d3a2d; font-weight: 700; border: 1.5px solid #8d5e4a;">
                     {% for month in month_options %}
                     <option value="{{ month.value }}" {% if month.value == selected_month %}selected{% endif %}>{{ month.label }}</option>
                     {% endfor %}
                 </select>
             </div>
             <div>
-                <div class="report-filter-label">Year</div>
-                <select name="year" class="form-select form-select-sm">
+                <div class="report-filter-label" style="color: #5d3a2d;">Year</div>
+                <select name="year" class="form-select form-select-sm px-3" style="border-radius: 8px; color: #5d3a2d; font-weight: 700; border: 1.5px solid #8d5e4a;">
                     {% for year in year_options %}
                     <option value="{{ year }}" {% if year == selected_year %}selected{% endif %}>{{ year }}</option>
                     {% endfor %}
                 </select>
             </div>
             <div>
-                <div class="report-filter-label">Payout Period</div>
-                <select name="period" class="form-select form-select-sm">
+                <div class="report-filter-label" style="color: #5d3a2d;">Payout Period</div>
+                <select name="period" class="form-select form-select-sm px-3" style="border-radius: 8px; color: #5d3a2d; font-weight: 700; border: 1.5px solid #8d5e4a;">
                     <option value="all" {% if selected_period == 'all' %}selected{% endif %}>Whole Month</option>
                     <option value="first" {% if selected_period == 'first' %}selected{% endif %}>1st Biweekly: 1-15</option>
                     <option value="second" {% if selected_period == 'second' %}selected{% endif %}>2nd Biweekly: 16-End</option>
                 </select>
             </div>
             <div>
-                <div class="report-filter-label">Sort</div>
-                <select name="sort" class="form-select form-select-sm">
+                <div class="report-filter-label" style="color: #5d3a2d;">Sort</div>
+                <select name="sort" class="form-select form-select-sm px-3" style="border-radius: 8px; color: #5d3a2d; font-weight: 700; border: 1.5px solid #8d5e4a;">
                     <option value="sales_desc" {% if selected_sort == 'sales_desc' %}selected{% endif %}>Highest Sales</option>
                     <option value="sales_asc" {% if selected_sort == 'sales_asc' %}selected{% endif %}>Lowest Sales</option>
                     <option value="artist_asc" {% if selected_sort == 'artist_asc' %}selected{% endif %}>Artist A-Z</option>
@@ -98,7 +98,7 @@
                     <option value="orders_desc" {% if selected_sort == 'orders_desc' %}selected{% endif %}>Most Orders</option>
                 </select>
             </div>
-            <button type="submit" class="btn btn-sm text-white px-3" style="background:#5d3a2d; border-radius:8px;">Apply</button>
+            <button type="submit" class="btn btn-sm text-white px-3" style="background: #8d5e4a; border-radius: 8px; font-weight: bold; height: 31px;"><i class="fas fa-filter"></i> Apply</button>
         </form>
     </div>
 

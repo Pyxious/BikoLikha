@@ -64,7 +64,7 @@
                     <div class="fw-bold">{{ u.first_name }} {{ u.last_name }}</div>
                 </td>
                 <td>{{ u.email }}</td>
-                <td class="text-muted small">{% if u.address_info and u.address_info.phone_num %}{{ u.address_info.phone_num }}{% else %}N/A{% endif %}</td>
+                <td class="text-muted small">{% if u.phone_number %}{{ u.phone_number }}{% else %}N/A{% endif %}</td>
                 <td class="text-center">
                     <button type="button" class="btn btn-sm btn-outline-danger rounded-circle" data-bs-toggle="modal"
                         data-bs-target="#deleteUser{{ u.id }}">

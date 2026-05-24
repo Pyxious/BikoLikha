@@ -903,9 +903,10 @@ def admin_users(request):
     # --- 2. CALCULATE GENERAL STATS ---
     total_users_count = User.objects.filter(is_staff=False).count()
     active_users_count = User.objects.filter(is_active=True, is_staff=False).count()
+    month_start_date = timezone.make_aware(datetime(selected_year, selected_month, 1))
+    month_end_date = timezone.make_aware(datetime(selected_year, selected_month, num_days, 23, 59, 59))
     new_this_month_count = User.objects.filter(
-        date_joined__year=selected_year,
-        date_joined__month=selected_month,
+        date_joined__range=(month_start_date, month_end_date),
         is_staff=False
     ).count()
     

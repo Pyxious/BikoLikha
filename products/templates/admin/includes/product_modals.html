@@ -62,7 +62,7 @@
 <!-- 2. ADD PRODUCT MODAL -->
 <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; background: #fffaf7;">
             <form method="POST" enctype="multipart/form-data">
                 {% csrf_token %}
                 <div class="modal-header border-0 pb-0">
@@ -71,15 +71,15 @@
                 </div>
                 
                 <div class="modal-body p-4">
-                    <div class="image-edit-container shadow-sm bg-light mb-4" 
+                    <div class="image-edit-container shadow-sm bg-light mb-4 mx-auto" 
                          onclick="document.getElementById('addFileInput').click()"
-                         style="border: 2px dashed #ccc; height: 160px; display: flex; align-items: center; justify-content: center; flex-direction: column; cursor: pointer; border-radius: 15px; width: 100%;">
+                         style="border: 2px dashed #ccc; height: 220px; width: 220px; display: flex; align-items: center; justify-content: center; flex-direction: column; cursor: pointer; border-radius: 20px;">
                         
-                        <img src="" id="addPreview" style="display: none; width: 100%; height: 100%; object-fit: cover; border-radius: 15px;">
+                        <img src="" id="addPreview" style="display: none; width: 100%; height: 100%; object-fit: cover; border-radius: 20px;">
                         
-                        <div id="placeholderText" class="text-center">
-                            <i class="fas fa-cloud-upload-alt fa-2x mb-2 text-muted"></i>
-                            <p class="small fw-bold text-muted mb-0">UPLOAD PRODUCT IMAGE</p>
+                        <div id="placeholderText" class="text-center p-3">
+                            <i class="fas fa-cloud-upload-alt fa-2x mb-2" style="color: #8d5e4a;"></i>
+                            <p class="small fw-bold text-muted mb-0">UPLOAD PHOTO</p>
                         </div>
                     </div>
 

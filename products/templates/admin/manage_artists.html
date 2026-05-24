@@ -305,7 +305,7 @@
                         <!-- UNPROMOTE BUTTON (REVOKE PRIVILEGES) -->
                         <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3"
                             data-bs-toggle="modal" data-bs-target="#unpromoteArtist{{ artist.artist_id }}">
-                            Unpromote
+                            Remove Artist
                         </button>
                     </div>
                 </td>
@@ -422,10 +422,8 @@
                                     <i class="fas fa-exclamation-triangle"></i>
                                 </div>
                             </div>
-                            <h4 class="fw-bold mb-3" style="color: var(--text-brown);">Revoke Artist Privileges?</h4>
-                            <p class="text-muted mb-4">Are you sure you want to unpromote <strong>{{ artist.artist_name
-                                    }}</strong>? They will lose artist access and be moved back to the regular Users
-                                list.</p>
+                            <h4 class="fw-bold mb-3" style="color: var(--text-brown);">Remove Artist?</h4>
+                            <p class="text-muted mb-4">Are you sure you want to remove artist <strong>{{ artist.artist_name }}</strong>? <strong class="text-danger">Their artist profile and all of their products will be deleted.</strong></p>
                             <div class="d-flex justify-content-center gap-3">
                                 <button type="button" class="btn btn-light rounded-pill px-4 border"
                                     data-bs-dismiss="modal">Cancel</button>
@@ -433,7 +431,7 @@
                                     {% csrf_token %}
                                     <input type="hidden" name="artist_id" value="{{ artist.artist_id }}">
                                     <button type="submit" name="unpromote_artist"
-                                        class="btn btn-danger rounded-pill px-4 fw-bold">Yes, Unpromote</button>
+                                        class="btn btn-danger rounded-pill px-4 fw-bold">Yes, Remove</button>
                                 </form>
                             </div>
                         </div>
