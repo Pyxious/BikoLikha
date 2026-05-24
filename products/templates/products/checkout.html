@@ -271,7 +271,7 @@
                     <div class="info-label">Ship to</div>
                     <div class="info-value" id="address-display">
                         {% if selected_address %}
-                            {{ selected_address.street }}, {{ selected_address.brgy }}, {{ selected_address.municipality }}
+                            {{ selected_address.house_num }} {{ selected_address.street }}, {{ selected_address.brgy }}, {{ selected_address.municipality }}
                         {% else %}
                             No delivery address selected yet
                         {% endif %}
@@ -435,11 +435,11 @@
                 {% for addr in all_addresses %}
                 <div class="p-3 address-option {% if selected_address and addr.address_id == selected_address.address_id %}selected{% endif %}" 
                      id="addr-card-{{ addr.address_id }}"
-                     onclick="updateAddress('{{ addr.address_id }}', '{{ addr.street }}, {{ addr.brgy }}, {{ addr.municipality }}', '{{ addr.phone_num }}')">
+                     onclick="updateAddress('{{ addr.address_id }}', '{{ addr.house_num }} {{ addr.street }}, {{ addr.brgy }}, {{ addr.municipality }}', '{{ addr.phone_num }}')">
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="small">
                             <div class="fw-bold">{{ user.get_full_name }} |  {{ addr.phone_num }}</div>
-                            <div class="text-muted">{{ addr.street }}, {{ addr.brgy }}, {{ addr.municipality }}</div>
+                            <div class="text-muted">{{ addr.house_num }} {{ addr.street }}, {{ addr.brgy }}, {{ addr.municipality }}</div>
                         </div>
                         <div class="check-icon">
                             <input type="radio" name="addr_radio" value="{{ addr.address_id }}" {% if selected_address and addr.address_id == selected_address.address_id %}checked{% endif %} class="form-check-input">
@@ -473,13 +473,20 @@
                                 <div class="col-6"><div class="del-input-group"><label>First name</label><input type="text" value="{{ user.first_name }}" readonly></div></div>
                                 <div class="col-6"><div class="del-input-group"><label>Last name</label><input type="text" value="{{ user.last_name }}" readonly></div></div>
                             </div>
-                            <div class="del-input-group"><label>House number, street, etc.</label><input type="text" name="st_name" required></div>
+                            <div class="row g-2">
+                                <div class="col-5">
+                                    <div class="del-input-group"><label>House / Unit No.</label><input type="text" name="house_num" required></div>
+                                </div>
+                                <div class="col-7">
+                                    <div class="del-input-group"><label>Street</label><input type="text" name="st_name" required></div>
+                                </div>
+                            </div>
                             <div class="del-input-group"><label>Barangay</label><input type="text" name="brgy" required></div>
                             <div class="row g-2">
                                 <div class="col-6"><div class="del-input-group"><label>City</label><input type="text" name="municipality" required></div></div>
                                 <div class="col-6"><div class="del-input-group"><label>ZIP Code</label><input type="text" name="zipcode" required></div></div>
                             </div>
-                            <div class="del-input-group"><label>Phone</label><input type="text" name="phone" required></div>
+                            <div class="del-input-group"><label>Phone</label><input type="text" name="phone" required maxlength="11" oninput="this.value = this.value.replace(/[^0-9]/g, '').substring(0, 11);"></div>
                             <input type="hidden" name="lat" value="13.1391">
                             <input type="hidden" name="lng" value="123.7438">
                         </div>
@@ -513,7 +520,7 @@
                     <div class="fw-bold">{{ user.get_full_name }} | <span id="confirm-contact">{{ selected_address.phone_num|default:'' }}</span></div>
                     <div class="text-muted small mt-1" id="confirm-address">
                         {% if selected_address %}
-                            {{ selected_address.street }}, {{ selected_address.brgy }}, {{ selected_address.municipality }}
+                            {{ selected_address.house_num }} {{ selected_address.street }}, {{ selected_address.brgy }}, {{ selected_address.municipality }}
                         {% endif %}
                     </div>
                 </div>
@@ -540,9 +547,9 @@
                         {% endfor %}
                     </div>
                 </div>
-                <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><span class="fw-bold">&#8369;{{ items_subtotal|floatformat:2 }}</span></div>
-                <div class="d-flex justify-content-between mb-2"><span>Shipping</span><span class="fw-bold">&#8369;{{ total_shipping|floatformat:2 }}</span></div>
-                <div class="d-flex justify-content-between mt-3 fs-5"><span class="fw-bold">Total</span><span class="fw-bold" style="color:#8d5e4a;">&#8369;{{ grand_total|floatformat:2 }}</span></div>
+                <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><span class="fw-bold" id="confirm-subtotal">&#8369;{{ items_subtotal|floatformat:2 }}</span></div>
+                <div class="d-flex justify-content-between mb-2"><span>Shipping</span><span class="fw-bold" id="confirm-shipping">&#8369;{{ total_shipping|floatformat:2 }}</span></div>
+                <div class="d-flex justify-content-between mt-3 fs-5"><span class="fw-bold">Total</span><span class="fw-bold" id="confirm-total" style="color:#8d5e4a;">&#8369;{{ grand_total|floatformat:2 }}</span></div>
             </div>
             <div class="p-4 pt-0 d-flex gap-2">
                 <button type="button" class="btn btn-light border w-50 rounded-pill fw-bold" data-bs-dismiss="modal">Review Again</button>
@@ -577,10 +584,10 @@
                 </div>
                 <div class="p-4 bg-light rounded-4 mb-4">
                     <div class="small text-muted mb-2 fw-bold">Order Summary</div>
-                    <div class="d-flex justify-content-between mb-1"><span>Subtotal</span><span>PHP {{ items_subtotal|floatformat:2 }}</span></div>
-                    <div class="d-flex justify-content-between mb-1"><span>Shipping Fee</span><span>PHP {{ total_shipping|floatformat:2 }}</span></div>
+                    <div class="d-flex justify-content-between mb-1"><span>Subtotal</span><span id="mamaya-subtotal">PHP {{ items_subtotal|floatformat:2 }}</span></div>
+                    <div class="d-flex justify-content-between mb-1"><span>Shipping Fee</span><span id="mamaya-shipping">PHP {{ total_shipping|floatformat:2 }}</span></div>
                     <hr>
-                    <div class="d-flex justify-content-between fw-bold fs-5"><span>Total Amount</span><span class="text-success">PHP {{ grand_total|floatformat:2 }}</span></div>
+                    <div class="d-flex justify-content-between fw-bold fs-5"><span>Total Amount</span><span class="text-success" id="mamaya-total">PHP {{ grand_total|floatformat:2 }}</span></div>
                 </div>
                 <button type="button" class="btn w-100 py-3 fw-bold text-white rounded-pill" style="background: #5d3a2d;" onclick="goToMamayaSuccess()">Confirm and pay</button>
             </div>
@@ -594,7 +601,7 @@
             <div class="modal-body p-5">
                 <div class="mb-4 text-success" style="font-size: 4rem;"><i class="fas fa-circle-check"></i></div>
                 <h5 class="fw-bold">Payment Successful</h5>
-                <h1 class="fw-bold my-4 text-success">PHP {{ grand_total|floatformat:2 }}</h1>
+                <h1 class="fw-bold my-4 text-success" id="mamaya-success-total">PHP {{ grand_total|floatformat:2 }}</h1>
                 <div class="bg-light rounded-3 p-3 mb-4 text-start small">
                    <div class="d-flex justify-content-between mb-1"><span class="text-muted">Transaction ID</span><span class="fw-bold text-dark">M-{{ user.id }}73asm0ug</span></div>
                    <div class="d-flex justify-content-between mb-1"><span class="text-muted">Payment Date</span><span class="fw-bold text-dark">{% now "d M Y, h:i A" %}</span></div>
@@ -667,6 +674,16 @@
         const elTotal       = document.getElementById('summary-total');
         const elSavingsRow  = document.getElementById('voucher-savings-row');
         const elSavingsAmt  = document.getElementById('voucher-savings-amount');
+        
+        // Modal Elements
+        const confirmSubtotal = document.getElementById('confirm-subtotal');
+        const confirmShipping = document.getElementById('confirm-shipping');
+        const confirmTotal    = document.getElementById('confirm-total');
+        
+        const mamayaSubtotal  = document.getElementById('mamaya-subtotal');
+        const mamayaShipping  = document.getElementById('mamaya-shipping');
+        const mamayaTotal     = document.getElementById('mamaya-total');
+        const mamayaSuccessTotal = document.getElementById('mamaya-success-total');
 
         const toggles = document.querySelectorAll('.voucher-toggle');
         if (!toggles.length) return;
@@ -674,11 +691,29 @@
         function fmt(n) {
             return '&#8369;' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         }
+        function fmtPHP(n) {
+            return 'PHP ' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
 
         function resetSummary() {
-            elSubtotal.innerHTML = fmt(BASE_SUBTOTAL);
-            elShipping.innerHTML = fmt(BASE_SHIPPING);
-            elTotal.innerHTML    = fmt(BASE_SUBTOTAL + BASE_SHIPPING);
+            const subHtml = fmt(BASE_SUBTOTAL);
+            const shipHtml = fmt(BASE_SHIPPING);
+            const totalHtml = fmt(BASE_SUBTOTAL + BASE_SHIPPING);
+            const phpTotal = fmtPHP(BASE_SUBTOTAL + BASE_SHIPPING);
+
+            elSubtotal.innerHTML = subHtml;
+            elShipping.innerHTML = shipHtml;
+            elTotal.innerHTML    = totalHtml;
+            
+            if(confirmSubtotal) confirmSubtotal.innerHTML = subHtml;
+            if(confirmShipping) confirmShipping.innerHTML = shipHtml;
+            if(confirmTotal) confirmTotal.innerHTML = totalHtml;
+
+            if(mamayaSubtotal) mamayaSubtotal.innerHTML = fmtPHP(BASE_SUBTOTAL);
+            if(mamayaShipping) mamayaShipping.innerHTML = fmtPHP(BASE_SHIPPING);
+            if(mamayaTotal) mamayaTotal.innerHTML = phpTotal;
+            if(mamayaSuccessTotal) mamayaSuccessTotal.innerHTML = phpTotal;
+
             elSavingsRow.style.setProperty('display', 'none', 'important');
             hiddenCode.value = '';
         }
@@ -688,18 +723,41 @@
             const newSub   = BASE_SUBTOTAL - savings;
             const newShip  = freeShipping ? 0 : BASE_SHIPPING;
             const newTotal = newSub + newShip;
+            const phpTotal = fmtPHP(newTotal);
+
+            const subHtmlStrike = '<span class="price-strike">&#8369;' + BASE_SUBTOTAL.toFixed(2) + '</span> <span class="price-discounted">&#8369;' + newSub.toFixed(2) + '</span>';
+            const subPhpStrike = '<span class="price-strike">PHP ' + BASE_SUBTOTAL.toFixed(2) + '</span> <span class="price-discounted">PHP ' + newSub.toFixed(2) + '</span>';
+            
+            const shipHtmlStrike = '<span class="price-strike">&#8369;' + BASE_SHIPPING.toFixed(2) + '</span> <span class="price-discounted">FREE</span>';
+            const shipPhpStrike = '<span class="price-strike">PHP ' + BASE_SHIPPING.toFixed(2) + '</span> <span class="price-discounted">FREE</span>';
 
             if (discountPct > 0) {
-                elSubtotal.innerHTML = '<span class="price-strike">&#8369;' + BASE_SUBTOTAL.toFixed(2) + '</span> <span class="price-discounted">&#8369;' + newSub.toFixed(2) + '</span>';
+                elSubtotal.innerHTML = subHtmlStrike;
+                if(confirmSubtotal) confirmSubtotal.innerHTML = subHtmlStrike;
+                if(mamayaSubtotal) mamayaSubtotal.innerHTML = subPhpStrike;
             } else {
                 elSubtotal.innerHTML = fmt(BASE_SUBTOTAL);
+                if(confirmSubtotal) confirmSubtotal.innerHTML = fmt(BASE_SUBTOTAL);
+                if(mamayaSubtotal) mamayaSubtotal.innerHTML = fmtPHP(BASE_SUBTOTAL);
             }
-            elShipping.innerHTML = freeShipping
-                ? '<span class="price-strike">&#8369;' + BASE_SHIPPING.toFixed(2) + '</span> <span class="price-discounted">FREE</span>'
-                : fmt(BASE_SHIPPING);
+
+            if (freeShipping) {
+                elShipping.innerHTML = shipHtmlStrike;
+                if(confirmShipping) confirmShipping.innerHTML = shipHtmlStrike;
+                if(mamayaShipping) mamayaShipping.innerHTML = shipPhpStrike;
+            } else {
+                elShipping.innerHTML = fmt(BASE_SHIPPING);
+                if(confirmShipping) confirmShipping.innerHTML = fmt(BASE_SHIPPING);
+                if(mamayaShipping) mamayaShipping.innerHTML = fmtPHP(BASE_SHIPPING);
+            }
 
             elSavingsAmt.innerHTML = '-&#8369;' + savings.toFixed(2);
             elTotal.innerHTML = fmt(newTotal);
+            
+            if(confirmTotal) confirmTotal.innerHTML = fmt(newTotal);
+            if(mamayaTotal) mamayaTotal.innerHTML = phpTotal;
+            if(mamayaSuccessTotal) mamayaSuccessTotal.innerHTML = phpTotal;
+
             elSavingsRow.style.setProperty('display', freeShipping || discountPct > 0 ? 'flex' : 'none', 'important');
         }
 

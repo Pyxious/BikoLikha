@@ -687,7 +687,8 @@ class UserLoginView(LoginView):
         return super().form_valid(form)
 
     def get_success_url(self):
-        return reverse_lazy('catalog')
+        url = self.get_redirect_url()
+        return url or reverse_lazy('catalog')
 
 class HiddenAdminLoginView(LoginView):
     """PORTAL 2: SECRET ADMIN LOGIN - Strictly rejects customers via AdminAuthenticationForm."""
@@ -733,6 +734,10 @@ def signup(request):
 
                 login(request, user, backend='django.contrib.auth.backends.ModelBackend')
                 messages.success(request, "Welcome! A 5% discount voucher and a Free Shipping voucher have been added to your account.")
+                
+                next_url = request.POST.get('next')
+                if next_url:
+                    return redirect(next_url)
                 return redirect('catalog')
             except Exception as e:
                 form.add_error(None, f"Signup Error: {e}")
@@ -1633,6 +1638,20 @@ def admin_orders(request):
         o.artists_grouped = list(artists_data.values())
         o.artist_names = [data['artist_name'] for data in o.artists_grouped]
         o.item_count = o.items.count()
+
+        # Compute voucher discount logic for Admin modals
+        o_subtotal = sum(item.subtotal or 0 for item in o.items)
+        o_shipping_fee = o.delivery_fee or 0
+        
+        o.voucher_savings = 0.0
+        o.free_shipping_used = False
+        
+        if o_shipping_fee == 0:
+            o.free_shipping_used = True
+            
+        o_expected_total = float(o_subtotal) + float(o_shipping_fee)
+        if float(o.total_amount) < o_expected_total:
+            o.voucher_savings = o_expected_total - float(o.total_amount)
 
         # Add grouping metadata for templates
         local_dt = timezone.localtime(o.created_at)
@@ -2721,6 +2740,17 @@ def order_detail(request, order_id):
     address = order.shipment.address if order.shipment and order.shipment.address else None
     latest_notification = Notification.objects.filter(order=order).order_by('-timestamp').first()
 
+    voucher_savings = 0.0
+    free_shipping_used = False
+    
+    # If shipping_fee is exactly 0, standard flat rate (60.0) was discounted via voucher
+    if shipping_fee == 0:
+        free_shipping_used = True
+        
+    expected_total = float(subtotal) + float(shipping_fee)
+    if float(order.total_amount) < expected_total:
+        voucher_savings = expected_total - float(order.total_amount)
+
     return render(request, 'products/order_detail.html', {
         'order': order,
         'reviewed_products': reviewed_products,
@@ -2728,7 +2758,9 @@ def order_detail(request, order_id):
         'subtotal': subtotal,
         'shipping_fee': shipping_fee,
         'address': address,
-        'latest_notification': latest_notification
+        'latest_notification': latest_notification,
+        'voucher_savings': voucher_savings,
+        'free_shipping_used': free_shipping_used
     })
 
 @login_required
@@ -2836,7 +2868,7 @@ def add_to_cart(request, product_id):
             messages.error(request, str(e))
             return redirect('product_detail', prod_id=product.prod_id)
             
-    return redirect('catalog')
+    return redirect('product_detail', prod_id=product_id)
 
 @login_required
 def view_cart(request):

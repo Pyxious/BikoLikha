@@ -629,7 +629,23 @@
                                         {% endfor %}
                                     </div>
                                     <hr class="my-3">
-                                    <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="text-muted small">Shipping Fee</span>
+                                        <span class="fw-bold text-dark small">
+                                            {% if order.free_shipping_used %}
+                                                <span class="text-muted text-decoration-line-through me-1" style="font-size:0.8em;">₱60.00</span> <span style="color:#6a9d4a;">FREE</span>
+                                            {% else %}
+                                                ₱{{ order.delivery_fee|floatformat:2 }}
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    {% if order.voucher_savings > 0 %}
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-success small fw-bold">Voucher Discount</span>
+                                        <span class="fw-bold text-success small">-₱{{ order.voucher_savings|floatformat:2 }}</span>
+                                    </div>
+                                    {% endif %}
+                                    <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
                                         <span class="fw-bold text-muted small">GRAND TOTAL</span>
                                         <span class="fs-4 fw-bold" style="color: #8d5e4a;">₱{{ order.total_amount }}</span>
                                     </div>

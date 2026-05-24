@@ -478,12 +478,24 @@
                     <div class="panel-title mb-3">Payment Summary</div>
                     <div class="summary-row">
                         <span>Merchandise Subtotal</span>
-                        <strong>&#8369;{{ subtotal }}</strong>
+                        <strong>&#8369;{{ subtotal|floatformat:2 }}</strong>
                     </div>
                     <div class="summary-row">
                         <span>Shipping Fee</span>
-                        <strong>&#8369;{{ shipping_fee }}</strong>
+                        <strong>
+                            {% if free_shipping_used %}
+                                <span class="text-muted text-decoration-line-through me-1" style="font-size:0.8em;">&#8369;60.00</span> <span style="color:#6a9d4a;">FREE</span>
+                            {% else %}
+                                &#8369;{{ shipping_fee|floatformat:2 }}
+                            {% endif %}
+                        </strong>
                     </div>
+                    {% if voucher_savings > 0 %}
+                    <div class="summary-row text-success">
+                        <span>Voucher Discount</span>
+                        <strong>-&#8369;{{ voucher_savings|floatformat:2 }}</strong>
+                    </div>
+                    {% endif %}
                     <div class="summary-row">
                         <span>Payment Method</span>
                         <strong>{{ order.payment.method|default:"Cash on Delivery" }}</strong>

@@ -3,7 +3,19 @@
 {% block content %}
 <div class="auth-card shadow-sm">
     <h1 style="color: var(--nav-brown); font-weight: 300;">Log In</h1>
-    <p class="small text-muted mb-4">Hi there! Sign in to access your bicolikha account for a better shopping experience.</p>
+    <p class="small text-muted mb-4">
+        {% with next_url=request.GET.next|default:'' %}
+            {% if '/likes/' in next_url %}
+                Log in to view your likes.
+            {% elif '/cart/' in next_url or '/checkout/' in next_url %}
+                Log in to view your bag.
+            {% elif '/add/' in next_url %}
+                Log in to buy this product.
+            {% else %}
+                Hi there! Sign in to access your bicolikha account for a better shopping experience.
+            {% endif %}
+        {% endwith %}
+    </p>
 
     {% if messages %}
         <div class="auth-success text-start">
@@ -33,6 +45,11 @@
 
     <form method="post">
         {% csrf_token %}
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% elif request.GET.next %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+        {% endif %}
         
         <!-- Field for Email or Phone Number -->
         <div class="mb-3 text-start">
@@ -61,7 +78,7 @@
     <!-- THE NEW SIGN UP SECTION -->
     <div class="mt-5 pt-3 border-top text-center">
         <p class="small text-muted mb-3">New to BikoLikha?</p>
-        <a href="{% url 'signup' %}" class="btn btn-sm px-5 py-2" 
+        <a href="{% url 'signup' %}{% if next %}?next={{ next }}{% elif request.GET.next %}?next={{ request.GET.next }}{% endif %}" class="btn btn-sm px-5 py-2" 
            style="border: 2px solid var(--nav-brown); color: var(--nav-brown); border-radius: 10px; font-weight: bold; width: 100%;">
             CREATE AN ACCOUNT
         </a>

@@ -3,7 +3,19 @@
 {% block content %}
 <div class="auth-card shadow-sm" style="max-width: 550px;">
     <h1 style="color: var(--nav-brown); font-weight: 300;">Create Account</h1>
-    <p class="small text-muted mb-4">Join BikoLikha to start supporting local artists and managing your art collection.</p>
+    <p class="small text-muted mb-4">
+        {% with next_url=request.GET.next|default:'' %}
+            {% if '/likes/' in next_url %}
+                Sign up to view your likes.
+            {% elif '/cart/' in next_url or '/checkout/' in next_url %}
+                Sign up to view your bag.
+            {% elif '/add/' in next_url %}
+                Sign up to buy this product.
+            {% else %}
+                Join BikoLikha to start supporting local artists and managing your art collection.
+            {% endif %}
+        {% endwith %}
+    </p>
 
     <!-- FORM ERROR DISPLAY (Matches Login style) -->
     {% if form.errors or messages %}
@@ -27,6 +39,9 @@
 
     <form method="post">
         {% csrf_token %}
+        {% if request.GET.next %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+        {% endif %}
         
         <div class="row g-3">
             <!-- Names Row -->
@@ -74,7 +89,7 @@
     <!-- REDIRECT TO LOGIN -->
     <div class="mt-5 pt-3 border-top text-center">
         <p class="small text-muted mb-0">Already have an account?</p>
-        <a href="{% url 'login' %}" class="small fw-bold text-decoration-none" style="color: var(--nav-brown);">
+        <a href="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" class="small fw-bold text-decoration-none" style="color: var(--nav-brown);">
             LOG IN HERE
         </a>
     </div>
