@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: May 23, 2026 at 07:32 AM
+-- Generation Time: May 24, 2026 at 06:33 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -38,7 +38,6 @@ CREATE TABLE `address` (
   `USER_ID` bigint(20) DEFAULT NULL,
   `LATITUDE` decimal(9,6) DEFAULT NULL,
   `LONGITUDE` decimal(9,6) DEFAULT NULL,
-  `PROFILE_PIX` varchar(100) DEFAULT NULL,
   `is_default` tinyint(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -46,16 +45,17 @@ CREATE TABLE `address` (
 -- Dumping data for table `address`
 --
 
-INSERT INTO `address` (`ADDRESS_ID`, `ADDRESS_PHONE_NUM`, `ADDRESS_HOUSE_NUM`, `ADDRESS_STREET`, `ADDRESS_MUNICIPALITY`, `ADDRESS_BRGY`, `CUST_ZIPCODE`, `USER_ID`, `LATITUDE`, `LONGITUDE`, `PROFILE_PIX`, `is_default`) VALUES
-(1, '09213456781', NULL, '15', 'Daraga', 'Bagumbayan`', '4501', 4, 13.139100, 123.743800, 'profile_pics/image_80.png', 1),
-(4, '0938247234', NULL, 'Washington', 'Legapzi', 'Bagumbayan', '4500', 9, 13.139100, 123.743800, 'profile_pics/In_a_State_of_Almost.png', 1),
-(5, '09664581515', NULL, '1234, Rizal St.', 'Legazpi', 'Poblacion V', '4500', 11, 13.139100, 123.743800, 'profile_pics/5WW_2X2_INCHES_2.png', 1),
-(6, '09090909091', NULL, '123', 'Daraga', 'Tagas', '4501', 12, 13.139100, 123.743800, '', 1),
-(8, '09873213731', NULL, 'anywhere', 'Legazpi', 'Bagumbayan', '4500', 13, 13.139100, 123.743800, 'profile_pics/3WW_2X2_INCHES_2_PUA1kFl.png', 1),
-(10, '123123123', NULL, '113', '123', '123', '123', 3, 13.139100, 123.743800, 'profile_pics/PB.png', 1),
-(11, NULL, NULL, NULL, NULL, NULL, NULL, 5, NULL, NULL, 'profile_pics/image_67.png', 1),
-(14, NULL, NULL, NULL, NULL, NULL, NULL, 10, NULL, NULL, '', 1),
-(16, '09182736129', '1', '1', '1', '1231', '4500', 19, 13.139100, 123.743800, 'profile_pics/image_71.png', 1);
+INSERT INTO `address` (`ADDRESS_ID`, `ADDRESS_PHONE_NUM`, `ADDRESS_HOUSE_NUM`, `ADDRESS_STREET`, `ADDRESS_MUNICIPALITY`, `ADDRESS_BRGY`, `CUST_ZIPCODE`, `USER_ID`, `LATITUDE`, `LONGITUDE`, `is_default`) VALUES
+(1, '09213456781', NULL, '15', 'Daraga', 'Bagumbayan`', '4501', 4, 13.139100, 123.743800, 1),
+(4, '0938247234', NULL, 'Washington', 'Legapzi', 'Bagumbayan', '4500', 9, 13.139100, 123.743800, 1),
+(5, '09664581515', 'xzy 21,', 'Rizal St.', 'Legazpi', 'Poblacion V', '4500', 11, 13.139100, 123.743800, 1),
+(6, '09090909091', NULL, '123', 'Daraga', 'Tagas', '4501', 12, 13.139100, 123.743800, 1),
+(8, '09873213731', NULL, 'anywhere', 'Legazpi', 'Bagumbayan', '4500', 13, 13.139100, 123.743800, 1),
+(10, '123123123', NULL, '113', '123', '123', '123', 3, 13.139100, 123.743800, 1),
+(11, NULL, NULL, NULL, NULL, NULL, NULL, 5, NULL, NULL, 1),
+(14, NULL, NULL, NULL, NULL, NULL, NULL, 10, NULL, NULL, 1),
+(16, '09182736129', '1', '1', '1', '1231', '4500', 19, 13.139100, 123.743800, 1),
+(17, '09123456786', '100', 'Example St.', 'City', 'Instance', '4500', 20, 13.139100, 123.743800, 1);
 
 -- --------------------------------------------------------
 
@@ -115,7 +115,7 @@ INSERT INTO `artist_application` (`APPLICATION_ID`, `ARTIST_NAME`, `APPLICATION_
 (18, 'aeiou xyz', 'Approved', '2026-05-17 20:51:04', '2026-05-17 20:51:12', '', 'jesslyn@gmail.com', 'Jess Lyn', '09123456789', 'Conception', 'asdsadsa', 'Naga', '4400'),
 (21, 'Test Artist 4992', 'Rejected', '2026-05-19 01:02:22', '2026-05-19 01:03:15', '', 'artist_4992@example.com', 'Test Applicant', '09994804473', 'Bagumbayan', 'Automated test artist description.', 'Daraga', '4501'),
 (22, 'Test Artist 3114', 'Approved', '2026-05-19 02:15:13', '2026-05-20 09:07:30', '', 'artist_3114@example.com', 'Test Applicant', '09991627978', 'Bagumbayan', 'Automated test artist description.', 'Daraga', '4501'),
-(23, 'Nyan Alcovindas', 'Pending', '2026-05-20 08:35:22', NULL, 'artist_profiles/10/20260520083522045212_nyan-alcovindas_image 72.png', 'nyan@gmail.com', 'Nyan Alcovindas', '09897632982', 'Busay', 'Nyan Jean', 'Daraga', '4501'),
+(23, 'Vince Alcayde', 'Pending', '2026-05-20 08:35:22', NULL, 'artist_profiles/10/20260520083522045212_nyan-alcovindas_image 72.png', 'vince@gmail.com', 'Nyan Alcovindas', '09897632982', 'Busay', 'Nyan Jean', 'Daraga', '4501'),
 (24, 'Test Artist 1248', 'Pending', '2026-05-20 16:11:31', NULL, '', 'artist_1248@example.com', 'Test Applicant', '09993938915', 'Bagumbayan', 'Automated test artist description.', 'Daraga', '4501'),
 (25, 'Justin Alcayde', 'Rejected', '2026-05-23 04:20:13', '2026-05-23 05:06:14', 'artist_profiles/19/20260523042013639739_justin-alcayde_image 71.png', 'justin@gmail.com', 'Justin Alcayde', '09090912312', '1', '1', '1', '1');
 
@@ -141,12 +141,9 @@ CREATE TABLE `artist_application_products` (
 --
 
 INSERT INTO `artist_application_products` (`APPLICATION_PRODUCT_ID`, `APPLICATION_ID`, `CATEGORY_ID`, `PROD_NAME`, `PROD_DESCRIPTION`, `PROD_PRICE`, `PROD_STOCK_QTY`, `PROD_IMAGE`) VALUES
-(23, 21, 15, 'Test Artwork', 'A beautiful automated test artwork.\n\nRequested category: Sculptures', 150.00, 3, ''),
-(24, 22, 15, 'Test Artwork', 'A beautiful automated test artwork.\n\nRequested category: Sculptures', 150.00, 3, ''),
 (25, 23, 1, '123', '123', 123.00, 123, 'artist_application_submissions/10/20260520083522067230_123_image 71.png'),
 (26, 23, 4, '1', '1', 1.00, 1, 'artist_application_submissions/10/20260520083522090624_1_image 70.png'),
 (27, 23, 4, '2', '2', 2.00, 2, 'artist_application_submissions/10/20260520083522119188_2_image 69.png'),
-(28, 24, 15, 'Test Artwork', 'A beautiful automated test artwork.\n\nRequested category: Sculptures', 150.00, 3, ''),
 (29, 25, 1, '1', '1', 1.00, 1, 'artist_application_submissions/19/20260523042013653078_1_image 71.png');
 
 -- --------------------------------------------------------
@@ -276,7 +273,9 @@ INSERT INTO `audit_logs` (`id`, `action`, `ip_address`, `timestamp`, `user_id`) 
 (106, 'Rejected artist application for Justin Alcayde', '127.0.0.1', '2026-05-23 05:06:14.956697', 1),
 (107, 'Deleted customer account customer_2819@example.com', '127.0.0.1', '2026-05-23 05:09:38.724681', 1),
 (108, 'Deleted customer account customer_3416@example.com', '127.0.0.1', '2026-05-23 05:09:43.626186', 1),
-(109, 'Deleted customer account customer_5372@example.com', '127.0.0.1', '2026-05-23 05:09:46.740699', 1);
+(109, 'Deleted customer account customer_5372@example.com', '127.0.0.1', '2026-05-23 05:09:46.740699', 1),
+(110, 'Admin logged out', '127.0.0.1', '2026-05-23 09:32:19.248716', 1),
+(111, 'Admin logged in', '127.0.0.1', '2026-05-24 04:16:53.971600', 1);
 
 -- --------------------------------------------------------
 
@@ -446,24 +445,26 @@ CREATE TABLE `auth_user` (
   `is_staff` tinyint(1) NOT NULL,
   `is_active` tinyint(1) NOT NULL,
   `date_joined` datetime(6) NOT NULL,
-  `PHONE_NUMBER` varchar(20) DEFAULT NULL
+  `PHONE_NUMBER` varchar(20) DEFAULT NULL,
+  `PROFILE_PIX` varchar(100) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `auth_user`
 --
 
-INSERT INTO `auth_user` (`id`, `password`, `last_login`, `is_superuser`, `username`, `first_name`, `last_name`, `email`, `is_staff`, `is_active`, `date_joined`, `PHONE_NUMBER`) VALUES
-(1, 'pbkdf2_sha256$600000$WHNN7oJq1sW8Z3s3kB0Gfz$hbzdJOvX6GsA2H02id5jLNS0HJ22Cy8+O+2MSz24muo=', '2026-05-18 21:34:12.108918', 1, 'vince', '', '', 'vince@gmail.com', 1, 1, '2026-04-21 23:51:18.630808', NULL),
-(3, 'pbkdf2_sha256$600000$ioUNkRizOBiDZMyPYYz0la$0G8mCT2V6xoYhSRa7IF2xYBB45lYcBAhzhUnAAmVQcY=', '2026-05-19 01:40:16.815332', 0, 'jesslyn@gmail.com', 'Jesslyn', 'Dayto', 'jesslyn@gmail.com', 0, 1, '2026-04-21 23:55:49.579017', '09123456789'),
-(4, 'pbkdf2_sha256$600000$NawtFoSIXnrSnlDDThDbrM$S7GB3Nfpe8N+yuQ4aWqlDDaJdEOP39s1lwjrwA+tjG0=', '2026-05-18 20:58:23.989543', 0, 'kristine@gmail.com', 'Kristine', 'Antegra', 'kristine@gmail.com', 0, 1, '2026-04-21 23:56:24.047223', '09213456789'),
-(5, 'pbkdf2_sha256$600000$0E0TSQXSvhCqds9KQ7gQmC$uSCs22bZse1K1SEJOP+QLiT1x9d2a9wgtXAVPJBOXes=', '2026-05-18 22:08:09.356606', 0, 'kirsten@gmail.com', 'Kirsten', 'Armero', 'kirsten@gmail.com', 0, 1, '2026-04-21 23:56:59.062646', '09312456789'),
-(9, 'pbkdf2_sha256$600000$FElsaKBguFUteoPoE16wwU$DEUzOfrE5gZ9Kp8nE+1jqZjVorJXaikCn0LyB5brBw8=', '2026-05-18 22:01:02.940287', 0, 'leinardt@gmail.com', 'Leinardt', 'Omadto', 'leinardt@gmail.com', 0, 1, '2026-04-29 06:25:56.338434', '09323245632'),
-(10, 'pbkdf2_sha256$600000$ANIyoJDoGNiCtlebBBqONp$YYE7vwRGs1+m01ece609Dc9RiHNNUvfS/3vIBp7C5dI=', '2026-05-20 08:34:26.970995', 0, 'nyan@gmail.com', 'Nyan', 'Alcovindas', 'nyan@gmail.com', 0, 1, '2026-04-30 00:53:11.853119', '09897632982'),
-(11, 'pbkdf2_sha256$600000$miTaLFGk1DVOFwHwycOyGM$3vh4IwEuIn232FZvskOu1LzWL/Hg6AU0UuSHJ4lRc0o=', '2026-05-23 03:54:27.993876', 0, 'aeiou.xyz@gmail.com', 'aeiou', 'xyz', 'aeiou.xyz@gmail.com', 0, 1, '2026-04-30 02:55:43.304178', '09664581515'),
-(12, 'pbkdf2_sha256$600000$Fx3V706vZVYWmTtg7CHopJ$kyJrqa/FQ3TYuv6jtsFAwbPyue2WmHzv5JpJ2ej8ebs=', '2026-05-18 21:50:51.930410', 0, 'lance@gmail.com', 'Lance', 'Delos Reyes', 'lance@gmail.com', 0, 1, '2026-05-09 06:35:16.010207', '09090909091'),
-(13, 'pbkdf2_sha256$600000$hjb8vDmbR7p3eH9qV16G2X$XPct2DdOhgyfYN0ZvearC8BvV5Xz5H+C8KTqUG2BCPU=', '2026-05-18 18:21:02.562369', 0, 'riggs@gmail.com', 'Riggs', 'Nuyda', 'riggs@gmail.com', 0, 1, '2026-05-18 18:21:02.217644', '09873213731'),
-(19, 'pbkdf2_sha256$600000$kcp0CECChIpq7oFDcq2Vbo$oDtN6bO1D6tGSDZg/P92jC80WnClq3RMng4Mi3/kQoc=', '2026-05-23 04:20:00.872635', 0, 'justin@gmail.com', 'Justin', 'Alcayde', 'justin@gmail.com', 0, 1, '2026-05-23 04:20:00.588640', '09090912312');
+INSERT INTO `auth_user` (`id`, `password`, `last_login`, `is_superuser`, `username`, `first_name`, `last_name`, `email`, `is_staff`, `is_active`, `date_joined`, `PHONE_NUMBER`, `PROFILE_PIX`) VALUES
+(1, 'pbkdf2_sha256$600000$2NPHK9Ue0PaxyEW8p4jwvt$UEVkRIbXqtgsZxlPED2f7FhSAdyFNSDjEC5JmcWcHX4=', '2026-05-24 04:16:53.969219', 1, 'admin', '', '', 'vince@gmail.com', 1, 1, '2026-04-21 23:51:18.630808', NULL, ''),
+(3, 'pbkdf2_sha256$600000$ioUNkRizOBiDZMyPYYz0la$0G8mCT2V6xoYhSRa7IF2xYBB45lYcBAhzhUnAAmVQcY=', '2026-05-23 06:35:47.567393', 0, 'jesslyn@gmail.com', 'Jesslyn', 'Dayto', 'jesslyn@gmail.com', 0, 1, '2026-04-21 23:55:49.579017', '09123456789', NULL),
+(4, 'pbkdf2_sha256$600000$NawtFoSIXnrSnlDDThDbrM$S7GB3Nfpe8N+yuQ4aWqlDDaJdEOP39s1lwjrwA+tjG0=', '2026-05-18 20:58:23.989543', 0, 'kristine@gmail.com', 'Kristine', 'Antegra', 'kristine@gmail.com', 0, 1, '2026-04-21 23:56:24.047223', '09213456789', NULL),
+(5, 'pbkdf2_sha256$600000$0E0TSQXSvhCqds9KQ7gQmC$uSCs22bZse1K1SEJOP+QLiT1x9d2a9wgtXAVPJBOXes=', '2026-05-18 22:08:09.356606', 0, 'kirsten@gmail.com', 'Kirsten', 'Armero', 'kirsten@gmail.com', 0, 1, '2026-04-21 23:56:59.062646', '09312456789', NULL),
+(9, 'pbkdf2_sha256$600000$FElsaKBguFUteoPoE16wwU$DEUzOfrE5gZ9Kp8nE+1jqZjVorJXaikCn0LyB5brBw8=', '2026-05-18 22:01:02.940287', 0, 'leinardt@gmail.com', 'Leinardt', 'Omadto', 'leinardt@gmail.com', 0, 1, '2026-04-29 06:25:56.338434', '09323245632', NULL),
+(10, 'pbkdf2_sha256$600000$ANIyoJDoGNiCtlebBBqONp$YYE7vwRGs1+m01ece609Dc9RiHNNUvfS/3vIBp7C5dI=', '2026-05-20 08:34:26.970995', 0, 'nyan@gmail.com', 'Nyan', 'Alcovindas', 'nyan@gmail.com', 0, 1, '2026-04-30 00:53:11.853119', '09897632982', NULL),
+(11, 'pbkdf2_sha256$600000$miTaLFGk1DVOFwHwycOyGM$3vh4IwEuIn232FZvskOu1LzWL/Hg6AU0UuSHJ4lRc0o=', '2026-05-23 06:35:54.671458', 0, 'aeiou.xyz@gmail.com', 'aeiou', 'xyz', 'aeiou.xyz@gmail.com', 0, 1, '2026-04-30 02:55:43.304178', '09664581515', NULL),
+(12, 'pbkdf2_sha256$600000$Fx3V706vZVYWmTtg7CHopJ$kyJrqa/FQ3TYuv6jtsFAwbPyue2WmHzv5JpJ2ej8ebs=', '2026-05-18 21:50:51.930410', 0, 'lance@gmail.com', 'Lance', 'Delos Reyes', 'lance@gmail.com', 0, 1, '2026-05-09 06:35:16.010207', '09090909091', NULL),
+(13, 'pbkdf2_sha256$600000$hjb8vDmbR7p3eH9qV16G2X$XPct2DdOhgyfYN0ZvearC8BvV5Xz5H+C8KTqUG2BCPU=', '2026-05-18 18:21:02.562369', 0, 'riggs@gmail.com', 'Riggs', 'Nuyda', 'riggs@gmail.com', 0, 1, '2026-05-18 18:21:02.217644', '09873213731', NULL),
+(19, 'pbkdf2_sha256$600000$kcp0CECChIpq7oFDcq2Vbo$oDtN6bO1D6tGSDZg/P92jC80WnClq3RMng4Mi3/kQoc=', '2026-05-23 06:47:16.139555', 0, 'justin@gmail.com', 'Justin', 'Alcayde', 'justin@gmail.com', 0, 1, '2026-05-23 04:20:00.588640', '09090912312', 'profile_pics/image_71.png'),
+(20, 'pbkdf2_sha256$600000$DPrsPOPABFm5hKE4HYqXfA$6w3aamBK1rF6NiWw9l872elifCthLGqceMApaIwST6s=', '2026-05-24 04:08:11.676289', 0, 'customer@gmail.com', 'customer', 'account', 'customer@gmail.com', 0, 1, '2026-05-24 04:08:10.825728', '09123456786', '');
 
 -- --------------------------------------------------------
 
@@ -513,7 +514,8 @@ INSERT INTO `cart` (`CART_ID`, `TOTAL_ITEMS`, `DATE_CREATED`, `USER_ID`) VALUES
 (13, 0, '2026-05-18 20:57:53.657755', 5),
 (15, 0, '2026-05-18 22:30:13.730354', 3),
 (19, 0, '2026-05-20 09:58:14.331481', 10),
-(21, 0, '2026-05-23 04:20:00.862743', 19);
+(21, 0, '2026-05-23 04:20:00.862743', 19),
+(22, 0, '2026-05-24 04:08:11.634623', 20);
 
 -- --------------------------------------------------------
 
@@ -538,7 +540,9 @@ INSERT INTO `cart_items` (`id`, `QUANTITY`, `is_selected`, `CART_ID`, `PRODUCT_I
 (16, 1, 1, 13, 114),
 (36, 1, 0, 15, 119),
 (37, 1, 1, 15, 116),
-(45, 1, 1, 9, 117);
+(45, 1, 0, 9, 117),
+(50, 1, 1, 21, 120),
+(53, 1, 1, 9, 130);
 
 -- --------------------------------------------------------
 
@@ -685,7 +689,9 @@ INSERT INTO `django_migrations` (`id`, `app`, `name`, `applied`) VALUES
 (38, 'products', '0019_alter_orderdetail_item_status', '2026-05-18 22:34:46.443742'),
 (39, 'products', '0020_remove_orderdetail_item_status', '2026-05-19 03:50:23.797072'),
 (40, 'products', '0021_remove_address_address_type_and_more', '2026-05-23 04:38:34.674417'),
-(41, 'products', '0022_shipment_date_arrived', '2026-05-23 04:46:03.461505');
+(41, 'products', '0022_shipment_date_arrived', '2026-05-23 04:46:03.461505'),
+(42, 'accounts', '0002_user_profile_pix', '2026-05-23 06:17:02.459862'),
+(43, 'products', '0023_remove_address_profile_pix', '2026-05-23 06:17:02.490045');
 
 -- --------------------------------------------------------
 
@@ -706,17 +712,17 @@ CREATE TABLE `django_session` (
 INSERT INTO `django_session` (`session_key`, `session_data`, `expire_date`) VALUES
 ('170fmwgk2l12tjqsxt98rb9yl7vtt2y1', '.eJxVj81qwzAQhN9F58FoVivJzrH3PkEpRraUxv2xwU4otPTdy0IO7UFoZ2f4NPp2Y7ldL-PtaPu4VHdyTA5_l1OZ39pqTn0t68vWzdt63Zeps0h3d4_ucavt_eGe_Qe4lOPiTq7lmVmCxlrnFnI_RM9ah8DpLPnsz41MNYfStyxlkKl4GTSLeq-U1LKD28tat4_lq9Wx7NfPbX8bl3q40xMlg8mDIYDsQYlgtjmBMoAxgUlAChgjGD0oCkoCGcCoYDCPIC0vYAqgDmAyhrEUVAWzgCpgIJgiqB7MBLOxMhgsE0HpQTVtdwCT7T2opgkGD0Z7I4FqfRVMxhxAMa8Hg3U1bb1stn_aMS-DYj0SGIbnn18axXPM:1wPA2F:27dbb8PbLQ6R_FxToi9Z4TVMYYos7veSlkId1RGrfHE', '2026-06-02 02:18:19.543858'),
 ('2qnmwkd5o80w6hv1x3hiu1zerrjz1ifj', '.eJxVj81qxDAMhN8l5yFkZNmO99h7n6CU4NjebvqTQLJLoaXvXgR7aA9CRhrPfPrupny7Xqbb0fZpqd2po3b4O5xzeWurbeprXl-2vmzrdV_m3iT9fXv0j1tt7w937T-DSz4u5lvmnGqpjDk115zMKYy15aK5xSyimqX5sQ3pXBNLGfSciw_nWUKZmxs6dHte6_axfLU65f36ue1v01KP7vRE78CQwBjAIKBPoFeQHvQjKCOoHhQPUkEZQCZQCAaCzsqDOoKeoJhfACmgi6APoBtAJagRVJuPYLQM6wKKaRTUAPoBjOZnfxwoCXQCRntHMA5giGAwPusOVOMxdisPBuNWMBqjgi6BtAzTWq4DGUFnNw_PP7_kmXYC:1wP5Ib:LVyAUUrivSGJei_IENaBrCcSTblE9sOBKEJ92nZ7b1c', '2026-06-01 21:14:53.745504'),
-('3ob98merkvy85v15xjkhre9gxgjnl7vn', '.eJxVT8tqAzEM_Befh-CRLWs3x977BaUsjr1p0scubBIKLf33IsihPQihmdFo9B2meruepttl3qZzD_vAMeAveKjtbV6c6a91eVl3bV2u2_mwc8nuzl52j2uf3x_u2n8Gp3o5hX3IZqK9pB5z7G3QKlGOLc29lbla5qBqjGpWesytMY3WJNWYDuy9HSUgbHXp68f5a-5T3a6f6_Y2nfsl7J_IDJYE6ghqAY1gMlAG0ASUEbQIlgyqgMm1AygJlAhKBjNB8b0MioDm3cA8gNn1zimYIphHMCuo7hdBK6AomP1GBOk7AjKBRUEWMBdQDVSfFSyew2sE6Z0gDUyeOYGpgMUx_8l9PK9jBhb38589h4Gmzz-_acR0Hw:1wQewG:_jWquR7WJZ8p0j1fucXajj3Fp_wid_kpwNlg9W0tQxA', '2026-06-06 05:30:20.823185'),
 ('412ehsj8r0va59v2hjklm4f1tzzhwb8z', '.eJxVj0tqxDAQRO_idWFUrf8ss88JQjCypMk4HxvsGQIJuXtomEWyEGr6Vb-Wvoep3K6X6Xb0fVracBroBvxtzqW-9VVJey3ryzbWbb3uyzxqZLzTY3zcWn9_uGf_CS7luKi3ziW32hhL7rZbmXNIrZfqSo9FxLki3adu8rll1mrcuVQfzrOEOndrBgx7Wdv2sXz1NpX9-rntb9PSjuH0RFowELQChgx6A0oAmcBoQQbQZ5ACRgOGBIqAPoE-gl6zDozqSKD1oNes3g60yhzoPBjUrU7do5ygC6BTZwSt1jqTQVGfBSWBjKDTWuczGBwYIijqNaBVnsEYwKBH_ySgNaC3oNM9mtEeQdG3eJAejPL88wvlBXYC:1wP5MC:_g4hCLN71dVo4o54aqxSVZfukdDJbtt9G3Q5SUXYroo', '2026-06-01 21:18:36.656075'),
-('aboknzcthpf3wil6hxhstqbtcg6p7290', '.eJxVjDEOgzAMAP_iuYoSTJOYsTtvQI4TF9oKJAJT1b9XSAztene6Nwy8b-Ow17IOU4YOHFx-WWJ5lvkQ-cHzfTGyzNs6JXMk5rTV9Esur9vZ_g1GriN0gI1Gl9rWUeuiimooLJZsTqKMkQSv2TH7GJtQKFgiRc5I6K2ieIXPF-uUOBc:1wP5bI:umCUMMOHxAq7d7aBeWo_IFC30mtXBGNiX4JPMqZmX5o', '2026-06-01 21:34:12.113056'),
 ('dt2dlqeoikch5207a624319nf2w69s7p', '.eJxVjEsOwiAUAO_y1oZA-Xfp3jMQeDykaiAp7cp4d9OkC93OTOYNIe5bDfugNSwZZjBw-WUp4pPaIfIjtntn2Nu2LokdCTvtYLee6XU9279BjaPCDMokgdZELbhwCXMhUoUmK71WJqHjMiuUxQtr7OSLcFZn4kKhLsVLjvD5AuNVN7Q:1wHxRu:0t1wclOsHN8ZYEz9xJGAGEuZWlUVC8ZIVvPkeFjqXsQ', '2026-05-13 05:27:02.618547'),
 ('fh0vlgj7p3nxh55qg213w9nljiavagog', '.eJxVjDEOgzAMAP_iuYqSEJyGsTtviOzYFNoKJAJT1b9XSAztene6N2TatzHvVdc8CXTgHFx-IVN56nwYedB8X0xZ5m2d2ByJOW01_SL6up3t32CkOkIHREISPA42FEyUJNg2JrRNw2qjZ0IqV9-W1jXqlR2S4MBFow3oRBJ8vhTpOH8:1wIHdD:QLaCEKEjXGBkUcclgS0b-lY-jKXl-LKXQ-yztTREt2M', '2026-05-14 03:00:03.077269'),
 ('fjwzarojcwbjs32sq3ih0lxhlj4albyp', '.eJxVj0tqxDAQRO_idWFcrZZkzTL7nCAEI0uajPOxwZ4hkJC7h4ZZJLtGr_qV-rub8u16mW5H26eldqeO2uHv45zLW1uN1Ne8vmx92dbrvsy9Rfo7PfrHrbb3h3v2n-CSj4t5y5xTLZUxp-aakzmFsbZcNLeYRVSzND-2IZ1rYimDnnPx4TxLKHNzQ4duz2vdPpavVqe8Xz-3_W1a6tGdnigeDCMYBtANYEhgiKBLoFMwGBcwKOgFVIJuBNV4BBnAaLsOdAEMDmQEo2UF9CMoDvQJVMsaH0FH0A-g9yA9KAF0HvQBpO3a7EBRUMxDUMw1gEIwBlCtV0CJoJjfehWk9dlMkAmMHlS7xdwKqgPVbrY_6PPPL-gVdgI:1wP5Lf:AGyMXG42sFli_93WZ7MSryrQIV1158bFcivR37Ri3jc', '2026-06-01 21:18:03.904610'),
 ('h0tsvjal8pp6h5ic4wv1sb6q3n3mmzmq', '.eJxVjs1qAzEMhN_F5yF4JNvazbH3PkEpi3ftNOlPFjYJhZa-exHk0B4EQjPfjL7DVG_X43S79G06tbAPLAF_j3Nd3vrZlfZazy_rblnP1-0079yyu6uX3ePa-vvD3fsv4Fgvx7AP3RaaaMqtLV1tGHNka6NyPogd4qGTpZnWoZvUUeYaZUwmKcZEKd0CwlbPbf04ffU21e36uW5v06ldwv6JhWAZQROQAqrvBDWDRUErYBYwjWBJoBqYBlAVzD4jyAFkAksGxXkF6VwGtYBiYPbMAZQIWgJzBIuPs85lkCOoBJOB4l3eG0GNoAiYvcNzPdN9rjtbwGKgeu4ApgSmAtJAKigDaBFMzihYBBT_3UDLzz-_MdFzzA:1wPA1q:BaE43xjl15FY3y7EYmzrxniiOzlbsOlhT1UHa8Ir1xc', '2026-06-02 02:17:54.826401'),
+('hbndavkmvbwhqzy2jvtiixeaoedajdty', '.eJxVj81qwzAQhN9F58F4tNJKyrH3PkEpRrGUxv2xwUkotPTdy0IO7UEsaGa_mf12U71dz9Pt0vdpae7g_Ojw9_NY57e-mtJe6_qyDfO2XvflOJhluKuX4XFr_f3h7v0HONfL2R1cDT2dSs4yl1K7apmbZsnH3HuUVLq0OZ5qLbmqNp1D48yWyzG3lE6RycHtdW3bx_LV21T36-e2v01Lu7jDEyWDaQSDgElATWAiGAoYE6gRjAQZQFVQAygF9AH0BQym264HRcDoQWYwFpAe9B5MEfQEvekjKB7UEfQKMoHRprGsRwZpORlUglpAsd0RjMbJoI-gGlfBYHkCinEyGBQU6xTAZF3tWVYCxfx2h4DBbopgSM8_v90YdTA:1wR09f:zcwoj3knBVXVIJ_k-xcxXxiBvbJ6Tsh4R1dsVNUe8Qk', '2026-06-07 04:09:35.259091'),
 ('ik0846qynb6g4fmjiip2zsne3vogtdwx', '.eJxVjEEOwiAQRe_C2pDCQEGX7j0DGWZAqgaS0q6MdzckXej2v_f-WwTctxL2ntawsLgIL06_W0R6pjoAP7Dem6RWt3WJcijyoF3eGqfX9XD_Dgr2MuqcOasMiNmxp1kjGz35BObMVnG0BjzNEN0ESQOS9ipaS5aUc8jGiM8XE0A4Xg:1wHxZ4:KKNH8qNbdEQLEbiapIatR6DsTc4H0Tj1dBXTWBGPsuY', '2026-05-13 05:34:26.531172'),
 ('jwx33ilpmodc2sp0tvojxmfvmw0guwms', '.eJxVjktuwzAMRO-i9cDQUKI-WXbfExSFIVtO435iwElQoEXvXhDIol1ww3mPnG83ttv1NN4uyz6u3R0ci8Pf5dTmt-VsSX9t55dtmLfzdV-nwZDhnl6Gx60v7w939t-BU7uc3MFJ7W2qOUpIbLHI3HzWnvrs63zUiSll8TwGLUGK5FymIvMyhypHXTh5B7e3c98-1q-lj22_fm7727j2izs8UQuoCoYMJg9mAYVgiGAIoAoYCTKB0ZgEUkBmMBpTwZBAJZgKmM2xyaBGUM1TUMwxVkCtYPZg9GC1vIKMYDLOg1QwBjAUMFkX-19AUVA9mAIYBQwKZgVTBsVYuxtBsclgTmAmKAmUCop51j-AybpbB_Pk-ecX8ud0oQ:1wPjXn:-dQj-rZJB9LzS1wbXMaELEO71lvxwoYgWjM9dfyMbj0', '2026-06-03 16:13:15.377257'),
 ('k3busz34jmao77p051tld7bd9bt6yhk1', '.eJxVj81qxDAQg98lZxEiz9iO99h7n6CU4NjebvqTQLJLoaXvXgb20B58GUmfpe9uyrfrZbodbZ-W2p06aoe_xzmXt7aaUl_z-rL1ZVuv-zL3Zunv6tE_brW9P9y9_wCXfFyMW-acaqmMOTVp4uYUxtpy0dxidk41u-bHNqRzTSxl0HMuPpxnF8rcZOjQ7Xmt28fy1eqU9-vntr9NSz260xOjB0MEXQDVgTqCMoAhgBQwEBQFg4JKMDhQRlA9KB70CfQOpAejgHRgtLyAbgQ9Qa-gSyAjqKZZxnRjJVAT6AbQG8P-s2edjD-ATKBYlxGksYxpHYynoDevgD6AzrrapgGMCkbbYbkAim00TwTFetpeef75BeGldgI:1wP5Mq:NxArnCTDMugRFD01Wm2nNLPHNt9RY_rskqueKv4RjAw', '2026-06-01 21:19:16.728228'),
 ('vm4gxhvxq5zqkuusxvu3xgo9aujd8o6t', '.eJxVj81qAzEMhN_F5yHsyJZs59h7n6CUxbveNOlPFjYJhZa-exHk0B6EhDT6NPoOY7tdj-PtsmzjqYd9YAn425za_LacfdJf2_ll3c3r-bqdpp1LdvfpZfe49uX94a79Bzi2yzHsg9TeppqTRGNLReY2ZO3W56HOB51olmXgIWqJUiTnMhWZlzlWOejCaQgIWzv39eP0tfSxbdfPdXsbT_0S9k-UAcwGRs8DaAIawehRQEtgyqBFMGYwK0gBUwJpYIpg8j0DTcEcQSYwJlAM1AJKAVXAKKAqGJ1RwJzATFAjqANIZzmngElB9RsKitcVjBE091LBamB2H84mmASUDEoCzVkV1Awm_8NAEZAZVK_9lwqmCooHn39-Ae07dKE:1wPjX6:cLkUF0wF2U3T-zw31umVvGqAmdtyqqbfQUBExllzmRs', '2026-06-03 16:12:32.142573'),
+('vxcpwaidk0pbnoc07hfki6a6u1jfmv5p', '.eJxVjstqwzAQRf9F64vR1UgjK8vu-wWlGNlyGvdhg51QaOm_l4FsshgQOvf16_a6tu1r-ZnbUPfr97Z_DEs73OmFoiATyAwqwVhASWCyN8FgTMAcQA1gVjBkUDwoGWQPxggGyzEWwNiD2YMqoPQgzWseyxQwEEzWZyyCya6AMYPRtB6MCkbrEDCZp4CpB8U2WF8PJgWlgNn2JVBtQwHV9idQTGdnnKBahuVHMJrGg8G_wg31dr0Mt2Peh6W5k6N7-Bvr9DGvBtp7Xd-2btrW676MnUm6Oz26563Nn0937UPApR4Xd3Kzn-ZRW4w5l9bCeO6l9VPLOY3-zElrDaFQxhJ9aJqn6qO0omOpYU6-qPv7B0VodI8:1wR0Gj:93tEjbqKbEHeo7UtATD2uN7UjX5420JHok3_w6h50f0', '2026-06-07 04:16:53.973754'),
 ('xhpdb5xdnt4u3xudj9787pyld8cs5h3l', '.eJxVTstqwzAQ_Bedh-CRVis7x977BaUYyZIb92GDnVBo6b-XhRzaw8Cy8_x2Y75dL-PtaPu4VHd2TA5_nyVPb201pr7m9WU7Tdt63ZdyMsnpzh6nx62294e79l_AJR8Xd3Z-ZimdMA2ifREpEkuYms4hp1bzFOuU89RKnms_z0mn2onWXHxotUoTB7fntW4fy1erY96vn9v-Ni71cOcnKsHowRTAGMCgYFRQBjBE0BPUHgwJlAiKB0XB0IPRkMDkQRrXg-zBZH6CybwD6DsweFAV9BGMlt2B2oFRwGh3AL1pE8gAUsFkWoJhAMX-A0gPxghSwCCgt-4Equ0SMFmWbQ1gMr4HxfoJegVVQI1gsD6DPP_8AolodpQ:1wPClY:4IwaN-luFpHmvF9y7jETPygCeIqgGoRyPwXdujHEeXo', '2026-06-02 05:13:16.908384'),
 ('zoprxub687thpz9ulehsob8g4941an1d', '.eJxVjMsKwjAQAP9lzxKyTdmkPXr3G8I-oq1KA32civ8uhR70OjPMDpm3dcjbUuY8GvQQ4fLLhPVVpkPYk6dHdVqndR7FHYk77eJu1cr7erZ_g4GXAXrgEogStzE2JaGX4DGhKIuSUmJF6kp7R29tx-aRUyARbSSiWQpE8PkC5Es38w:1wHxS6:WYORE6T__Wme8M5ZaLLHGfu2v8ss_BhsCLOb_3ZT4vg', '2026-05-13 05:27:14.484767'),
 ('zrhu4v5tpf8n3hlhr2yqojuq7gl5va5z', '.eJxVj0tqxDAQRO_idWFc3fpYs8w-JwjByJIm43xssGcIJOTuoWEWyUKo6ap6VH93U75dL9PtaPu01O7U0XX4u5xzeWurKfU1ry9bX7b1ui9zb5b-rh7941bb-8Pd-w9wycfFuGXOqZbKmFPTpjKnMNaWi8stZhHnsjQ_tiGda2Ipgzvn4sN5llDmpkOHbs9r3T6Wr1anvF8_t_1tWurRnZ4oA0gBJYJRQUmgjmCIoHgwBNDZP4BRwGCzgBrA4MDoQVrWgW4EqaAj6BVUB_oRFPMrGEbQJ9Bb1nymR9ALyBHUBIpxBtBFUAk6BWMAxdgJdDYb34HqwTiAas-6EaQxPeitr-XtngjSeieQlg-gN83u1uefX-pddgI:1wP5Nd:DOMDjcsaxyDbfS70vQSbhuyaofXOHL43T_1BZkjBHP8', '2026-06-01 21:20:05.268321');
@@ -819,7 +825,8 @@ INSERT INTO `orders` (`ORDER_ID`, `ORDER_TOTAL_QUANTITY`, `ORDER_DELIVERY_FEE`, 
 (27, 1, 60.00, 100.00, 'Shipped', 30, 11, '2026-05-18 21:47:13.190256', 27),
 (28, 1, 60.00, 90.00, 'Shipped', 31, 3, '2026-05-18 22:30:19.526082', 28),
 (29, 1, 60.00, 85.00, 'Cancelled', 32, 3, '2026-05-18 22:33:18.526426', 29),
-(30, 1, 60.00, 90.00, 'Delivered', 33, 3, '2026-05-18 22:35:13.375620', 30);
+(30, 1, 60.00, 90.00, 'Delivered', 33, 3, '2026-05-18 22:35:13.375620', 30),
+(46, 1, 60.00, 1260.00, 'Processing', 49, 11, '2026-05-23 05:45:01.789592', 46);
 
 -- --------------------------------------------------------
 
@@ -861,7 +868,8 @@ INSERT INTO `order_details` (`id`, `PRICE`, `QUANTITY`, `SUBTOTAL`, `ORDER_ID`, 
 (41, 40.00, 1, 40.00, 27, 138),
 (42, 30.00, 1, 30.00, 28, 146),
 (43, 25.00, 1, 25.00, 29, 152),
-(44, 30.00, 1, 30.00, 30, 147);
+(44, 30.00, 1, 30.00, 30, 147),
+(63, 1200.00, 1, 1200.00, 46, 120);
 
 -- --------------------------------------------------------
 
@@ -892,7 +900,8 @@ INSERT INTO `payment` (`PAYMENT_ID`, `PAYMENT_METHOD`, `PAYMENT_STATUS`, `PAYMEN
 (30, 'Cash on Delivery', 'Paid', '2026-05-18 21:47:13.183140'),
 (31, 'Mamaya Online Payment', 'Paid', '2026-05-18 22:30:19.525029'),
 (32, 'Cash on Delivery', 'Pending', '2026-05-18 22:33:18.520945'),
-(33, 'Cash on Delivery', 'Paid', '2026-05-18 22:35:13.374569');
+(33, 'Cash on Delivery', 'Paid', '2026-05-18 22:35:13.374569'),
+(49, 'Cash on Delivery', 'Pending', '2026-05-23 05:45:01.787716');
 
 -- --------------------------------------------------------
 
@@ -948,7 +957,7 @@ INSERT INTO `product` (`PROD_ID`, `PROD_NAME`, `PROD_DESCRIPTION`, `PROD_PRICE`,
 (117, 'In a State of Almost', 'Surrealist emotional piece', 500.00, 7, 'artwork_pics/artprints/In a State of Almost.png', 3, 1),
 (118, 'Forever Yearning', 'Fine art portrait print', 550.00, 5, 'artwork_pics/artprints/Forever Yearning.png', 1, 1),
 (119, 'Unbecoming', 'Abstract expressive illustration', 400.00, 11, 'artwork_pics/artprints/Unbecoming.png', 2, 1),
-(120, 'To The Bone', 'Monochromatic purple-toned conceptual painting', 1200.00, 1, 'artwork_pics/paintings/5_20221111_030038_0004 2.png', 1, 2),
+(120, 'To The Bone', 'Monochromatic purple-toned conceptual painting', 1200.00, 0, 'artwork_pics/paintings/5_20221111_030038_0004 2.png', 1, 2),
 (121, 'Wine & Grapes', 'Vintage-style still life study', 850.00, 3, 'artwork_pics/paintings/B1R 2.png', 2, 2),
 (122, 'Celestial Jellyfish', 'Deep sea bioluminescent digital painting', 1500.00, 0, 'artwork_pics/paintings/IMG_9775 2.png', 3, 2),
 (123, 'Pink Gaze', 'Detailed anime-style portrait study', 900.00, 4, 'artwork_pics/paintings/IMG_9777 2.png', 1, 2),
@@ -1053,7 +1062,8 @@ INSERT INTO `shipment` (`SHIPMENT_ID`, `SHIPMENT_DATE`, `SHIPMENT_COMPANY`, `SHI
 (27, '2026-05-19', 'Bicol Express Courier', 'In Transit', 5, NULL),
 (28, '2026-05-19', 'Bicol Express Courier', 'In Transit', 10, NULL),
 (29, NULL, 'Bicol Express Courier', 'Cancelled', 10, NULL),
-(30, '2026-05-19', 'Bicol Express Courier', 'Arrived', 10, NULL);
+(30, '2026-05-19', 'Bicol Express Courier', 'Arrived', 10, NULL),
+(46, NULL, 'Bicol Express Courier', 'Preparing', 5, NULL);
 
 -- --------------------------------------------------------
 
@@ -1165,7 +1175,9 @@ INSERT INTO `user_vouchers` (`id`, `IS_USED`, `DATE_CLAIMED`, `DATE_USED`, `USER
 (2, 0, '2026-05-18 18:29:10.363756', NULL, 13, 2),
 (3, 0, '2026-05-18 18:29:10.367912', NULL, 13, 3),
 (14, 0, '2026-05-23 04:20:00.864799', NULL, 19, 2),
-(15, 0, '2026-05-23 04:20:00.866283', NULL, 19, 3);
+(15, 0, '2026-05-23 04:20:00.866283', NULL, 19, 3),
+(16, 0, '2026-05-24 04:08:11.647428', NULL, 20, 2),
+(17, 0, '2026-05-24 04:08:11.651001', NULL, 20, 3);
 
 -- --------------------------------------------------------
 
@@ -1421,7 +1433,7 @@ ALTER TABLE `vouchers`
 -- AUTO_INCREMENT for table `address`
 --
 ALTER TABLE `address`
-  MODIFY `ADDRESS_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `ADDRESS_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `artist`
@@ -1445,7 +1457,7 @@ ALTER TABLE `artist_application_products`
 -- AUTO_INCREMENT for table `audit_logs`
 --
 ALTER TABLE `audit_logs`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=110;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=112;
 
 --
 -- AUTO_INCREMENT for table `auth_group`
@@ -1469,7 +1481,7 @@ ALTER TABLE `auth_permission`
 -- AUTO_INCREMENT for table `auth_user`
 --
 ALTER TABLE `auth_user`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
 -- AUTO_INCREMENT for table `auth_user_groups`
@@ -1487,13 +1499,13 @@ ALTER TABLE `auth_user_user_permissions`
 -- AUTO_INCREMENT for table `cart`
 --
 ALTER TABLE `cart`
-  MODIFY `CART_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
+  MODIFY `CART_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
 -- AUTO_INCREMENT for table `cart_items`
 --
 ALTER TABLE `cart_items`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=47;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=54;
 
 --
 -- AUTO_INCREMENT for table `category`
@@ -1517,7 +1529,7 @@ ALTER TABLE `django_content_type`
 -- AUTO_INCREMENT for table `django_migrations`
 --
 ALTER TABLE `django_migrations`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=42;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
 
 --
 -- AUTO_INCREMENT for table `likes`
@@ -1535,19 +1547,19 @@ ALTER TABLE `notifications`
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `ORDER_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
+  MODIFY `ORDER_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=47;
 
 --
 -- AUTO_INCREMENT for table `order_details`
 --
 ALTER TABLE `order_details`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=63;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=64;
 
 --
 -- AUTO_INCREMENT for table `payment`
 --
 ALTER TABLE `payment`
-  MODIFY `PAYMENT_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=49;
+  MODIFY `PAYMENT_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=50;
 
 --
 -- AUTO_INCREMENT for table `popular_ads`
@@ -1571,7 +1583,7 @@ ALTER TABLE `review`
 -- AUTO_INCREMENT for table `shipment`
 --
 ALTER TABLE `shipment`
-  MODIFY `SHIPMENT_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
+  MODIFY `SHIPMENT_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=47;
 
 --
 -- AUTO_INCREMENT for table `supply_inventory`
@@ -1583,7 +1595,7 @@ ALTER TABLE `supply_inventory`
 -- AUTO_INCREMENT for table `user_vouchers`
 --
 ALTER TABLE `user_vouchers`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `vouchers`

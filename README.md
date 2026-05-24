@@ -96,8 +96,8 @@ Once started, the application will be accessible at: **`http://127.0.0.1:8000/`*
 ### Creating a New Administrative Account
 If you need a new administrator account, run the following command in your terminal and follow the prompts or you can use the existing administrative accounts:
 
-username: vince
-password: 123
+username: admin
+password: AdminPassword@123
 
 ```bash
 python manage.py createsuperuser
